@@ -1,52 +1,134 @@
 <!doctype html>
-<html lang="zh-CN">
-<head>
+<html lang="zh-CN"><head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<meta name="robots" content="noindex, nofollow, noarchive">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
-<title>Research · 科研工具目录</title>
-<style>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fRX2OwKoFncnDaDegjLxyigB4jwFEOn43r5POdto2SI='; connect-src https://figure-atlas.genuinetuna130.chatgpt.site/portal/v1/; img-src data: blob:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'">
+<title>Research · 科研工具</title>
+<style id="portalStyle">
 *{box-sizing:border-box}
-body{margin:0;background:#f6f8f5;color:#17372f;font:16px/1.65 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
-main{width:min(840px,88%);margin:clamp(32px,11vh,120px) auto}
-header{display:flex;align-items:center;gap:14px;color:#38665b;font-size:14px}
-header:after{content:"";background:#c6d8d0;height:1px;flex:1}
-b{font:700 21px Georgia,serif;color:#075c49}
-h1{margin:40px 0 24px;font:normal clamp(56px,9vw,80px)/1.1 Georgia,serif;letter-spacing:-.04em}
-a{display:grid;grid-template-columns:35% minmax(0,1fr) auto;align-items:center;gap:clamp(20px,4vw,38px);padding:24px 30px 24px 24px;box-shadow:0 8px 28px #163b2706;border:1px solid #d9e4dc;background:#fff;color:inherit;text-decoration:none;border-radius:16px;transition:border-color .18s,box-shadow .18s}
-a:hover,a:focus-visible{border-color:#479b81;box-shadow:0 12px 34px #21584912}
-a:focus-visible{outline:3px solid #65ae9b;outline-offset:4px}
-.preview{width:100%;height:auto;display:block;background:#ecf5ef;border-radius:9px}
-small{color:#16735f;font:italic 19px Georgia,serif}
-h2{margin:3px 0 10px;font-size:clamp(23px,3.4vw,30px);font-weight:600;line-height:1.4}
-p{color:#536b63;font-size:15px;margin:0}
-.arrow{align-self:center;width:42px;height:42px;display:grid;place-items:center;background:#075c49;color:white;border-radius:50%}
-@media(max-width:640px){main{width:min(90%,430px);margin-top:32px}h1{margin:28px 0 18px}a{grid-template-columns:1fr auto;padding:18px;gap:18px 12px}.preview{grid-column:1/-1;max-height:205px}.arrow{width:36px;height:36px}p{font-size:14px}}
-</style>
-</head>
-<body>
-<main>
-<header><b>WP</b> 科研工具目录</header>
-<h1 lang="en">Research</h1>
-<a href="./figure/">
-<svg class="preview" aria-hidden="true" viewBox="0 0 260 186" fill="none">
-<rect x="20" y="16" width="220" height="154" rx="5" fill="#fff" stroke="#cddece"/>
-<g stroke="#9eb5ae"><path d="M42 37V87H146M168 37V87H222M42 109V153H102M121 109V153H222"/></g>
-<path d="M43 68Q60 39 79 49T112 52T145 31V51Q130 47 115 66T77 68T43 82Z" fill="#cdebe1"/>
-<path d="M43 75Q60 47 79 59T112 59T145 41" stroke="#107e69" stroke-width="2.5"/>
-<path d="M43 64Q61 71 79 66T110 69T145 57" stroke="#d2855b" stroke-width="2"/>
-<g fill="#207763"><path d="M174 66h8v20h-8zm16-15h8v35h-8zm16-8h8v43h-8z"/><circle cx="52" cy="140" r="3"/><circle cx="63" cy="135" r="3"/><circle cx="68" cy="123" r="3"/><circle cx="82" cy="120" r="3"/><circle cx="91" cy="114" r="3"/></g>
-<path d="m47 146 51-34" stroke="#649e93" stroke-dasharray="3 2"/>
-<g fill="#dc9069"><circle cx="51" cy="130" r="3"/><circle cx="78" cy="136" r="3"/><circle cx="90" cy="126" r="3"/></g>
-<path d="M125 151v-1q10-1 17-20t20 0q9 20 27 21Z" fill="#80c8ac"/>
-<path d="M146 151q15-1 28-27t23 0q9 26 24 27Z" fill="#7198ba" opacity=".8"/>
-<g font-family="Georgia,serif" font-size="11" font-weight="bold" fill="#17372f"><text x="29" y="33">a</text><text x="155" y="33">b</text><text x="29" y="106">c</text><text x="108" y="106">d</text></g>
-</svg>
-<div><small lang="en">Figure</small><h2>论文图例库</h2><p>按期刊、画法和色系查找论文配图。<br>进入图库需要访问口令。</p></div>
-<span class="arrow" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>
-</a>
-</main>
-</body>
-</html>
+:root{
+  --serif:Georgia,"Times New Roman","Noto Serif SC","Songti SC",STSong,SimSun,serif;
+  --pine:#075c49;
+  font:16px/1.6 "Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+  color:#142e28;background:#f6f8f7
+}
+body{display:grid;place-items:center;min-height:100vh;min-height:100svh;margin:0;padding:32px 18px}
+main{
+  display:grid;grid-template-columns:46% 1fr;width:min(100%,840px);overflow:hidden;
+  border:1px solid #d9e4df;border-radius:18px;background:white;
+  box-shadow:0 12px 42px #153c300b,0 2px 6px #193c3005
+}
+header{
+  isolation:isolate;position:relative;overflow:hidden;padding:44px clamp(30px,4.6vw,46px) 144px;
+  background:linear-gradient(126deg,#edf6f1,#e2f1e8 56%,#d6ede4)
+}
+.identity{display:flex;align-items:center;gap:10px;color:#123f34;white-space:nowrap}
+.identity b{font-size:1.22rem;letter-spacing:.055em}
+.identity i{font:italic 1.14rem/1.2 var(--serif);color:#407363;letter-spacing:-.03em;padding-top:3px}
+.wave{position:absolute;bottom:0;left:0;width:100%;height:132px;z-index:-1}
+h1{margin:38px 0 10px;font:700 clamp(2rem,4.6vw,2.65rem)/1.35 var(--serif);letter-spacing:.025em;color:#113f34}
+p{margin:0;line-height:1.7;color:#46675e;font-size:.94rem}
+form{align-self:center;padding:42px clamp(32px,6vw,58px);min-width:0}
+label{display:block;font-weight:600;margin-bottom:10px}
+input,button{display:block;font:inherit;width:100%;height:50px;border-radius:9px}
+input{background:#fff;border:1px solid #b8cfc4;padding:0 15px;color:#142e28;letter-spacing:.12em}
+input:focus{outline:2px solid #448c76;outline-offset:-1px;box-shadow:0 0 0 4px #5eaa9128}
+#status{margin-top:8px;font-size:.9rem;color:#a33626;overflow-wrap:anywhere}
+#status:empty{display:none}
+button{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  cursor:pointer;margin-top:20px;border:0;background:var(--pine);color:#fff;font-weight:600
+}
+button:hover{background:#064638}
+button:focus-visible{outline:3px solid #479f84;outline-offset:3px}
+.hint{display:flex;align-items:center;gap:6px;margin-top:16px;color:#596e68;font-size:.875rem}
+.hint svg{flex:none}
+@media(max-width:720px){
+  main{grid-template-columns:100%;max-width:438px}
+  header{padding:28px clamp(20px,7vw,34px) 54px}
+  h1{margin-top:24px;margin-bottom:6px}
+  .wave{height:48px}
+  form{padding:28px clamp(20px,7vw,34px) 32px}
+  .identity svg{width:30px;height:30px}
+  .identity b{font-size:1.12rem}
+  .identity i{font-size:1.05rem}
+}
+@media(max-height:540px){body{padding:12px}header{padding-top:20px;padding-bottom:36px}.wave{height:34px}h1{margin-top:14px}form{padding-block:20px}}
+
+button:disabled{opacity:.7;cursor:wait}input::placeholder{letter-spacing:0;color:#82968d}.identity i{font-style:normal;font-size:1.3rem}.identity b{font:700 1.4rem Georgia,serif;letter-spacing:-.03em}</style></head>
+<body><main><header><div class="identity"><svg width="36" height="36" viewBox="0 0 42 42" aria-hidden="true">
+        <rect width="42" height="42" rx="11" fill="#075947"/>
+        <g fill="none" stroke-linecap="round" stroke-width="1.7">
+          <path stroke="#f5fffb" d="M8 28V12h7c8 0 8 17 16 17h3M8 17h6c6 0 7 17 15 17h4"/>
+          <path stroke="#96edbd" d="M8 24h4C20 24 21 8 30 8h4M8 30h5c9 0 10-16 17-16h4"/>
+        </g>
+        <circle cx="33" cy="22" r="2" fill="#e4d796"/>
+      </svg><b>WP</b><i>Research</i></div><h1>科研工具</h1><p>输入访问口令，进入论文图例库。</p><svg class="wave" viewBox="0 0 390 132" preserveAspectRatio="none" aria-hidden="true">
+      <g fill="none" stroke="#478c78" stroke-width=".8" opacity=".48">
+        <path d="M-5 26C125 170 181 73 253 36S365 39 398 76"/>
+        <path d="M-5 32C125 166 181 78 253 40S365 35 398 70"/>
+        <path d="M-5 38C125 162 181 83 253 44S365 31 398 64"/>
+        <path d="M-5 44C125 158 181 88 253 48S365 27 398 58"/>
+        <path d="M-5 50C125 154 181 93 253 52S365 23 398 52"/>
+        <path d="M-5 56C125 150 181 98 253 56S365 19 398 46"/>
+        <path d="M-5 62C125 146 181 103 253 60S365 15 398 40"/>
+        <path d="M-5 68C125 142 181 108 253 64S365 11 398 34"/>
+        <path d="M-5 74C125 138 181 113 253 68S365 7 398 28"/>
+        <path d="M-5 80C125 134 181 118 253 72S365 3 398 22"/>
+        <path d="M-5 86C125 130 181 123 253 76S365 -1 398 16"/>
+        <path d="M-5 92C125 126 181 128 253 80S365 -5 398 10"/>
+        <path d="M-5 98C125 122 181 133 253 84S365 -9 398 4"/>
+        <path d="M-5 104C125 118 181 138 253 88S365 -13 398 -2"/>
+        <path d="M-5 110C125 114 181 143 253 92S365 -17 398 -8"/>
+      </g>
+    </svg>
+  </header><form method="post"><label for="pass">访问口令</label><input id="pass" type="password" inputmode="numeric" required maxlength="96" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="status hint" placeholder="请输入口令"><p id="status" role="alert"></p><button type="submit" disabled>进入图例库</button><p id="hint" class="hint"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>
+      本标签页内有效，最长 8 小时。</p><noscript>请开启 JavaScript 后进入。</noscript></form></main>
+<script>'use strict';
+(() => {
+ const ROOT='/research/', SUB=ROOT+'figure/', api='https://figure-atlas.genuinetuna130.chatgpt.site/portal/v1/';
+ const slot='wp.research.session.v1';
+ const expired=cap=>!cap || typeof cap.ticket!=='string'||!Number.isFinite(cap.expires)||cap.expires<=Date.now()/1000;
+ const read=()=>{try{return JSON.parse(sessionStorage.getItem(slot))}catch{return null}};
+ const clear=()=>{try{sessionStorage.removeItem(slot)}catch{}};
+ if(window.top!==window.self){document.body.textContent='请在新标签页中打开科研工具。';return}
+ const post=async(path,params,ms=20000)=>{
+  const controller=new AbortController(),alarm=setTimeout(()=>controller.abort(),ms);
+  try{return await fetch(api+path,{method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',
+   redirect:'error',cache:'no-store',signal:controller.signal,body:new URLSearchParams(params)})}
+  finally{clearTimeout(alarm)}
+ };
+ const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('wp.research.v1'):null;
+const form=document.querySelector('form'),pass=document.querySelector('#pass'),msg=document.querySelector('#status'),submit=form.querySelector('button');
+ const say=s=>{msg.textContent=s};
+ if(!expired(read())){location.replace(SUB);return}
+ clear();
+ if(location.hash==='#expired')say('本次访问已过期，请重新输入口令。');
+ if(location.hash==='#storage')say('请允许此站点使用浏览器存储，再重新进入。');
+ if(location.hash)history.replaceState(null,'',ROOT);
+ submit.disabled=false;
+ window.addEventListener('pageshow',ev=>{pass.value='';if(ev.persisted&&!expired(read()))location.replace(SUB)});
+ channel?.addEventListener('message',e=>{if(e.data==='logout')clear()});
+ form.addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  if(submit.disabled||!pass.value)return;
+  const label=submit.textContent;
+  submit.disabled=true;submit.textContent='正在验证…';say('');
+  try{
+   const res=await post('login',{pass:pass.value});
+   pass.value='';
+   if(res.status===429){
+    const minutes=Math.ceil((Number(res.headers.get('Retry-After'))||60)/60);
+    say('尝试次数过多，请在 '+minutes+' 分钟后重试。');return
+   }
+   if(res.status===401||res.status===400){say('口令不正确，请重新输入。');pass.focus();return}
+   if(!res.ok)throw Error('unavailable');
+   const c=await res.json();if(expired(c))throw Error('expired');
+   try{sessionStorage.setItem(slot,JSON.stringify({ticket:c.ticket,expires:c.expires}))}
+   catch{say('请允许此站点使用浏览器存储，再重新进入。');return}
+   location.replace(SUB)
+  }catch{say('暂时无法连接图库，请检查网络后重试。')}
+  finally{pass.value='';submit.disabled=false;submit.textContent=label}
+ });
+})();</script></body></html>

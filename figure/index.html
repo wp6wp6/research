@@ -1,30 +1,104 @@
 <!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow, noarchive">
-  <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
-  <meta http-equiv="refresh" content="0; url=https://figure-atlas.genuinetuna130.chatgpt.site/">
-  <title>论文图例库 · Research · Figure</title>
-  <style>
-    *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:24px;background:#f6f8f7;color:#142e28;font:16px/1.6 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
-    main{width:min(100%,24rem);border-top:3px solid #075c49;padding:24px 0}
-    header{display:flex;align-items:center;gap:10px;color:#075c49;font:600 18px Georgia,serif}
-    h1{font-size:clamp(26px,6vw,34px);margin:24px 0 6px;letter-spacing:.03em}
-    p{color:#526961;margin:0 0 24px;font-size:15px}
-    a{display:inline-flex;align-items:center;gap:22px;padding:11px 19px;background:#075c49;color:#fff;border-radius:7px;text-decoration:none;font-weight:600}
-    a:hover{background:#054536}a:focus-visible{outline:3px solid #2d937d;outline-offset:4px}
-  </style>
-</head>
-<body>
-  <main>
-    <header><svg width="27" height="27" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="11" height="26" rx="2"/><rect x="15" y="1" width="12" height="11" rx="2" opacity=".72"/><rect x="15" y="15" width="12" height="12" rx="2" opacity=".42"/></svg>Research · Figure</header>
-    <h1>论文图例库</h1>
-    <p>正在前往口令页。若没有自动跳转，请点击下方按钮。</p>
-    <a href="https://figure-atlas.genuinetuna130.chatgpt.site/" rel="noreferrer">打开图例库 <span aria-hidden="true">→</span></a>
-  </main>
-</body>
-</html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sZtCBggNvTKYD6Ehj9idX4DbvN0LR1irf3VbafjlOpo=' blob:; connect-src https://figure-atlas.genuinetuna130.chatgpt.site/portal/v1/; img-src data: blob:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'">
+<title>论文图例库 · Research</title>
+<style id="portalStyle">html{background:#f6f8f7;color:#14372e;font:16px/1.7 system-ui,sans-serif}body{display:grid;place-items:center;min-height:100vh;margin:0}#portalLoading{width:min(82vw,360px)}h1{margin:8px 0;font-size:28px}button{border:none;border-radius:6px;cursor:pointer;color:#fff;background:#075c49;font:inherit;padding:7px 20px;margin-right:10px}#exit{background:#e2ede7;color:#075c49}</style></head>
+<body><div id="portalLoading"><svg width="36" height="36" viewBox="0 0 42 42" aria-hidden="true">
+        <rect width="42" height="42" rx="11" fill="#075947"/>
+        <g fill="none" stroke-linecap="round" stroke-width="1.7">
+          <path stroke="#f5fffb" d="M8 28V12h7c8 0 8 17 16 17h3M8 17h6c6 0 7 17 15 17h4"/>
+          <path stroke="#96edbd" d="M8 24h4C20 24 21 8 30 8h4M8 30h5c9 0 10-16 17-16h4"/>
+        </g>
+        <circle cx="33" cy="22" r="2" fill="#e4d796"/>
+      </svg><h1>论文图例库</h1><p role="status">正在载入图例…</p><button id="retry" hidden>重新加载</button><button id="exit">退出</button><noscript>请开启 JavaScript 后进入。</noscript></div>
+<script>'use strict';
+(() => {
+ const ROOT='/research/', SUB=ROOT+'figure/', api='https://figure-atlas.genuinetuna130.chatgpt.site/portal/v1/';
+ const slot='wp.research.session.v1';
+ const expired=cap=>!cap || typeof cap.ticket!=='string'||!Number.isFinite(cap.expires)||cap.expires<=Date.now()/1000;
+ const read=()=>{try{return JSON.parse(sessionStorage.getItem(slot))}catch{return null}};
+ const clear=()=>{try{sessionStorage.removeItem(slot)}catch{}};
+ if(window.top!==window.self){document.body.textContent='请在新标签页中打开科研工具。';return}
+ const post=async(path,params,ms=20000)=>{
+  const controller=new AbortController(),alarm=setTimeout(()=>controller.abort(),ms);
+  try{return await fetch(api+path,{method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',
+   redirect:'error',cache:'no-store',signal:controller.signal,body:new URLSearchParams(params)})}
+  finally{clearTimeout(alarm)}
+ };
+ const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('wp.research.v1'):null;
+const cap=read();
+ let leaving=false,dispose=()=>{};
+ function leave(reason='',broadcast=false){
+  if(leaving)return;
+  leaving=true;clear();
+  if(broadcast)channel?.postMessage('logout');
+  dispose();document.body.replaceChildren();location.replace(ROOT+reason)
+ }
+ if(expired(cap)){leave(cap?'#expired':'');return}
+ channel?.addEventListener('message',e=>{if(e.data==='logout')leave()});
+ setTimeout(()=>leave('#expired'),Math.max(1,cap.expires*1000-Date.now()));
+ function check(){
+  const next=read();
+  if(expired(next)||next.ticket!==cap.ticket)leave('#expired')
+ }
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+ window.addEventListener('pageshow',e=>{
+  if(!e.persisted)return;
+  check();
+  // The previous pagehide revoked image URLs. Request fresh, authorized media on return.
+  if(!leaving)location.reload()
+ });
+ window.addEventListener('pagehide',()=>{document.body.hidden=true;dispose()},{once:true});
+ document.addEventListener('submit',ev=>{
+  if(ev.target.matches('form[action="/lock"]')){ev.preventDefault();leave('',true)}
+ },true);
+ async function request(path){
+  if(leaving||expired(cap)){leave('#expired');throw Error('session')}
+  const r=await post(path,{ticket:cap.ticket},35000);
+  if(r.status===401||r.status===403){leave('#expired');throw Error('session')}
+  if(!r.ok)throw Error(r.status===429?'limited':'request');
+  return r
+ }
+ function run(code){
+  return new Promise((resolve,reject)=>{
+   const el=document.createElement('script');
+   const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+   el.src=url;
+   function end(done){URL.revokeObjectURL(url);el.remove();done()}
+   el.onload=()=>end(resolve);el.onerror=()=>end(()=>reject(Error('script')));
+   document.head.append(el)
+  })
+ }
+ async function render(){
+  const app=await (await request('library')).json();
+  if(leaving)return;
+  if(app.v!==1||!Array.isArray(app.scripts)||!app.body||!app.media)throw Error('invalid');
+  const node=document.createElement('template');node.innerHTML=app.body;
+  if(node.content.querySelector('script,iframe,object,embed,base,meta,link'))throw Error('unexpected');
+  const css=document.createElement('style');css.textContent=app.css;document.head.append(css);
+  document.querySelector('#portalStyle').remove();
+  const icon=document.createElement('link');icon.rel='icon';icon.href=app.icon;document.head.append(icon);
+  document.body.replaceChildren(node.content);
+  await run(app.media);
+  dispose=window.researchMedia(async path=>{
+   const r=await request(path);
+   if(!/^image\//i.test(r.headers.get('content-type')||''))throw Error('image');
+   return r.blob()
+  });
+  for(const script of app.scripts){if(leaving)return;await run(script)}
+  if(!window.FIGURES?.length||!document.querySelector('#grid .tile'))throw Error('render')
+ }
+ const start=document.getElementById('portalLoading');
+ start.querySelector('#retry').onclick=()=>location.reload();
+ start.querySelector('#exit').onclick=()=>leave('',true);
+ render().catch(err=>{
+  if(leaving)return;
+  dispose();
+  start.querySelector('[role="status"]').textContent=err.message==='limited'?'浏览过于频繁，请稍后重试。':'未能加载图例库，请检查网络后重试。';
+  start.querySelector('#retry').hidden=false;
+  document.body.replaceChildren(start)
+ });
+})();</script></body></html>
