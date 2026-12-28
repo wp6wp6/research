@@ -1,134 +1,219 @@
 <!doctype html>
-<html lang="zh-CN"><head>
+<html lang="zh-CN">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fRX2OwKoFncnDaDegjLxyigB4jwFEOn43r5POdto2SI='; connect-src https://figure-atlas.genuinetuna130.chatgpt.site/portal/v1/; img-src data: blob:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'">
-<title>Research · 科研工具</title>
-<style id="portalStyle">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f6f9f4">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-r2+ezi1pyGPbv6XIwALnqPTVT9LL+jiNtwZnShnoCSU='; style-src 'unsafe-inline'; img-src data:; connect-src https://figure-atlas.genuinetuna130.chatgpt.site/portal/v1/; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Research · CNS 论文插图库与辅助绘图</title>
+<style>
 *{box-sizing:border-box}
 :root{
-  --serif:Georgia,"Times New Roman","Noto Serif SC","Songti SC",STSong,SimSun,serif;
-  --pine:#075c49;
-  font:16px/1.6 "Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
-  color:#142e28;background:#f6f8f7
+  --ink:#103b32;--accent:#09684e;--line:#d1e0d7;
+  --serif:Georgia,'Times New Roman','Songti SC',STSong,'Noto Serif CJK SC',SimSun,serif;
+  --mast:clamp(80px,11svh,112px);
+  --foot:clamp(222px,27svh,288px);
+  color:var(--ink);background:#fafbf7;font:16px/1.5 'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
 }
-body{display:grid;place-items:center;min-height:100vh;min-height:100svh;margin:0;padding:32px 18px}
-main{
-  display:grid;grid-template-columns:46% 1fr;width:min(100%,840px);overflow:hidden;
-  border:1px solid #d9e4df;border-radius:18px;background:white;
-  box-shadow:0 12px 42px #153c300b,0 2px 6px #193c3005
+body,h1,h2,p,ul{margin:0}
+body{background:linear-gradient(180deg,#f8faf6,#fcfdf9 39%,#f7faf6);min-height:100vh}
+.wrap{width:min(1140px,87%);margin-inline:auto}
+.mast{height:var(--mast);position:relative;z-index:1}
+.line{height:100%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.name{font:normal clamp(30px,2.7vw,39px)/1 var(--serif);letter-spacing:-.045em}
+.imprints{display:flex;align-items:center;color:#385e53;font:normal 19px/1 var(--serif)}
+.imprints i{display:flex;align-items:center}
+.imprints i+i:before{content:'';height:3px;width:3px;border-radius:50%;margin:0 16px;background:#83a89a}
+.front{min-height:max(392px,calc(100svh - var(--mast) - var(--foot)));display:grid;align-items:center;position:relative;isolation:isolate;
+  background:linear-gradient(to bottom,transparent 12%,#ebf5eea6 100%)}
+.land{position:absolute;width:100%;height:84%;bottom:0;left:0;pointer-events:none;z-index:-1}
+.focus{text-align:center;padding:68px 0 89px}
+h1{font:600 clamp(42px,4.65vw,70px)/1.28 var(--serif);letter-spacing:.025em;color:#12372e}
+h1 span{color:#08664f;font-weight:400;font-size:1.07em;letter-spacing:-.035em;vertical-align:.005em}
+.intro{font-size:clamp(16px,1.25vw,19px);letter-spacing:.035em;color:#49675e;margin-top:20px;line-height:1.8}
+#gate{margin:clamp(32px,5svh,55px) auto 0;position:relative;width:min(426px,100%);display:flex;align-items:stretch;
+  padding:5px;background:#fff;border:1px solid #bfd3c8;border-radius:12px;box-shadow:0 6px 18px #194e3e0a,0 2px 3px #194e3e04}
+.field{flex:1;min-width:0;display:flex;align-items:center;padding:0 16px;gap:12px;color:#527769;cursor:text}
+.field svg{flex:none}
+input,button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+input{border:0;outline:none;margin:0;padding:0;background:transparent;min-width:0;width:100%;height:100%;letter-spacing:.15em;color:#123d32;caret-color:var(--accent)}
+input::placeholder{color:#657c73;letter-spacing:.02em}
+#figure{display:flex;justify-content:center;align-items:center;gap:16px;letter-spacing:.045em;min-width:146px;min-height:50px;border:0;border-radius:8px;
+  background:var(--accent);color:#fff;cursor:pointer;font-weight:600;padding:0 16px;transition:background-color .15s}
+#figure:hover{background:#07543f}
+#figure:active{background:#073f32}
+#figure:disabled{cursor:wait;opacity:.75}
+#figure:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+#gate:focus-within{border-color:#3e9478;box-shadow:0 0 0 3px #19725322}
+#status{position:absolute;top:calc(100% + 13px);left:0;right:0;font-size:14px;color:#933e2c;line-height:1.65}
+#collection{padding:clamp(22px,3.7svh,42px) 0 clamp(28px,4svh,52px);min-height:var(--foot)}
+.summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:17px;border-bottom:1px solid var(--line)}
+h2{font-size:19px;letter-spacing:.035em;font-weight:600}
+.metrics{display:flex;align-items:center;font-size:14px;color:#547066}
+.metrics span{white-space:nowrap}
+.metrics span+span:before{content:'·';display:inline-block;margin:0 13px;color:#7e9d90}
+.metrics b{font:normal 17px/1.4 Georgia,'Times New Roman',serif;color:#214e40}
+.shelves{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1.07fr 1fr;margin-top:clamp(21px,3.5svh,42px)}
+.shelves li{display:flex;align-items:center;gap:clamp(12px,1.45vw,24px);min-width:0}
+.shelves li+li{padding-left:clamp(15px,2.8vw,48px);border-left:1px solid var(--line)}
+.thumb{width:clamp(59px,5.75vw,88px);flex:none;filter:saturate(.75)}
+.thumb svg{display:block;width:100%;height:auto}
+.shelves b{font-size:clamp(16px,1.35vw,20px);font-weight:600;line-height:1.5;white-space:nowrap}
+.shelves strong{font-size:14px;font-weight:400;color:#537268;margin-left:5px}
+.shelves small{display:block;margin-top:6px;color:#4c695f;font:normal clamp(14px,1.1vw,16px)/1.45 var(--serif)}
+@media(min-width:801px) and (max-width:1190px){
+ .shelves li+li{padding-left:1.5vw}.shelves li{gap:12px}
+ .shelves small{font-size:13px}
 }
-header{
-  isolation:isolate;position:relative;overflow:hidden;padding:44px clamp(30px,4.6vw,46px) 144px;
-  background:linear-gradient(126deg,#edf6f1,#e2f1e8 56%,#d6ede4)
+@media(min-width:801px) and (max-width:880px){
+ .shelves{grid-template-columns:.94fr 1fr 1.08fr}
 }
-.identity{display:flex;align-items:center;gap:10px;color:#123f34;white-space:nowrap}
-.identity b{font-size:1.22rem;letter-spacing:.055em}
-.identity i{font:italic 1.14rem/1.2 var(--serif);color:#407363;letter-spacing:-.03em;padding-top:3px}
-.wave{position:absolute;bottom:0;left:0;width:100%;height:132px;z-index:-1}
-h1{margin:38px 0 10px;font:700 clamp(2rem,4.6vw,2.65rem)/1.35 var(--serif);letter-spacing:.025em;color:#113f34}
-p{margin:0;line-height:1.7;color:#46675e;font-size:.94rem}
-form{align-self:center;padding:42px clamp(32px,6vw,58px);min-width:0}
-label{display:block;font-weight:600;margin-bottom:10px}
-input,button{display:block;font:inherit;width:100%;height:50px;border-radius:9px}
-input{background:#fff;border:1px solid #b8cfc4;padding:0 15px;color:#142e28;letter-spacing:.12em}
-input:focus{outline:2px solid #448c76;outline-offset:-1px;box-shadow:0 0 0 4px #5eaa9128}
-#status{margin-top:8px;font-size:.9rem;color:#a33626;overflow-wrap:anywhere}
-#status:empty{display:none}
-button{
-  display:flex;align-items:center;justify-content:center;gap:10px;
-  cursor:pointer;margin-top:20px;border:0;background:var(--pine);color:#fff;font-weight:600
+@media(max-width:1020px){
+ .wrap{width:91%}.shelves li+li{padding-left:1.5vw}.shelves li{gap:8px}.thumb{width:49px}
+ .shelves small{font-size:13px}.shelves strong{font-size:13px;margin-left:2px}
 }
-button:hover{background:#064638}
-button:focus-visible{outline:3px solid #479f84;outline-offset:3px}
-.hint{display:flex;align-items:center;gap:6px;margin-top:16px;color:#596e68;font-size:.875rem}
-.hint svg{flex:none}
-@media(max-width:720px){
-  main{grid-template-columns:100%;max-width:438px}
-  header{padding:28px clamp(20px,7vw,34px) 54px}
-  h1{margin-top:24px;margin-bottom:6px}
-  .wave{height:48px}
-  form{padding:28px clamp(20px,7vw,34px) 32px}
-  .identity svg{width:30px;height:30px}
-  .identity b{font-size:1.12rem}
-  .identity i{font-size:1.05rem}
+@media(max-width:800px){
+ :root{--foot:352px;--mast:78px}.wrap{width:min(89%,640px)}
+ .front{min-height:clamp(376px,calc(100svh - var(--mast) - var(--foot)),630px)}
+ .focus{padding:58px 0 78px}.intro{font-size:15px;letter-spacing:.01em}
+ .land{height:60%}#collection{padding:24px 0 27px;min-height:0}
+ .shelves{grid-template-columns:1fr;gap:0;margin:0}
+ .shelves li,.shelves li+li{gap:19px;padding:13px 0;border-left:0}
+ .shelves li+li{border-top:1px solid #dfebe3}
+ .thumb{width:66px}.shelves small{font-size:14px;margin-top:3px}
+ .shelves b{font-size:17px}.shelves strong{font-size:14px;margin-left:7px}
 }
-@media(max-height:540px){body{padding:12px}header{padding-top:20px;padding-bottom:36px}.wave{height:34px}h1{margin-top:14px}form{padding-block:20px}}
-
-button:disabled{opacity:.7;cursor:wait}input::placeholder{letter-spacing:0;color:#82968d}.identity i{font-style:normal;font-size:1.3rem}.identity b{font:700 1.4rem Georgia,serif;letter-spacing:-.03em}</style></head>
-<body><main><header><div class="identity"><svg width="36" height="36" viewBox="0 0 42 42" aria-hidden="true">
-        <rect width="42" height="42" rx="11" fill="#075947"/>
-        <g fill="none" stroke-linecap="round" stroke-width="1.7">
-          <path stroke="#f5fffb" d="M8 28V12h7c8 0 8 17 16 17h3M8 17h6c6 0 7 17 15 17h4"/>
-          <path stroke="#96edbd" d="M8 24h4C20 24 21 8 30 8h4M8 30h5c9 0 10-16 17-16h4"/>
-        </g>
-        <circle cx="33" cy="22" r="2" fill="#e4d796"/>
-      </svg><b>WP</b><i>Research</i></div><h1>科研工具</h1><p>输入访问口令，进入论文图例库。</p><svg class="wave" viewBox="0 0 390 132" preserveAspectRatio="none" aria-hidden="true">
-      <g fill="none" stroke="#478c78" stroke-width=".8" opacity=".48">
-        <path d="M-5 26C125 170 181 73 253 36S365 39 398 76"/>
-        <path d="M-5 32C125 166 181 78 253 40S365 35 398 70"/>
-        <path d="M-5 38C125 162 181 83 253 44S365 31 398 64"/>
-        <path d="M-5 44C125 158 181 88 253 48S365 27 398 58"/>
-        <path d="M-5 50C125 154 181 93 253 52S365 23 398 52"/>
-        <path d="M-5 56C125 150 181 98 253 56S365 19 398 46"/>
-        <path d="M-5 62C125 146 181 103 253 60S365 15 398 40"/>
-        <path d="M-5 68C125 142 181 108 253 64S365 11 398 34"/>
-        <path d="M-5 74C125 138 181 113 253 68S365 7 398 28"/>
-        <path d="M-5 80C125 134 181 118 253 72S365 3 398 22"/>
-        <path d="M-5 86C125 130 181 123 253 76S365 -1 398 16"/>
-        <path d="M-5 92C125 126 181 128 253 80S365 -5 398 10"/>
-        <path d="M-5 98C125 122 181 133 253 84S365 -9 398 4"/>
-        <path d="M-5 104C125 118 181 138 253 88S365 -13 398 -2"/>
-        <path d="M-5 110C125 114 181 143 253 92S365 -17 398 -8"/>
-      </g>
-    </svg>
-  </header><form method="post"><label for="pass">访问口令</label><input id="pass" type="password" inputmode="numeric" required maxlength="96" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="status hint" placeholder="请输入口令"><p id="status" role="alert"></p><button type="submit" disabled>进入图例库</button><p id="hint" class="hint"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>
-      本标签页内有效，最长 8 小时。</p><noscript>请开启 JavaScript 后进入。</noscript></form></main>
-<script>'use strict';
+@media(max-width:570px){
+ :root{--mast:68px;--foot:326px}
+ .name{font-size:27px}.imprints{font-size:15px}.imprints i+i:before{margin:0 8px;height:2px;width:2px}
+ .front{min-height:clamp(362px,calc(100svh - var(--mast) - var(--foot)),520px)}
+ h1{font-size:clamp(23px,7.65vw,39px);line-height:1.32;letter-spacing:.02em}
+ h1 span{display:block;font-size:1.26em;margin-bottom:3px;line-height:1.2}
+ .intro{font-size:clamp(14px,3.9vw,16px);margin:16px auto 0;line-height:1.75}
+ .intro span{display:block}.land{height:44%;opacity:.8}
+ .focus{padding:46px 0 72px}#gate{margin-top:26px;padding:4px;border-radius:10px}
+ #figure{min-height:46px;min-width:117px;padding:0 13px;font-size:15px;letter-spacing:0;gap:10px;border-radius:7px}
+ .field{gap:8px;padding:0 10px}.field svg{width:18px}#status{top:calc(100% + 9px)}
+ h2{font-size:16px}.summary{padding-bottom:12px;gap:6px}
+ .metrics{font-size:12px}.metrics b{font-size:14px}.metrics span+span:before{margin:0 6px}
+ .shelves li,.shelves li+li{gap:15px;padding:12px 0}
+ .thumb{width:60px}.shelves b{font-size:16px}
+}
+@media(max-width:360px){
+ .imprints{font-size:13px}.name{font-size:24px}.wrap{width:91%}
+ .summary{align-items:flex-start;flex-direction:column}
+ #figure{min-width:102px;padding:0 10px;gap:5px}#figure svg{width:16px}
+ .field{gap:5px;padding:0 6px}.field svg{width:16px}.field input::placeholder{font-size:14px}
+ .intro{font-size:14px}.shelves small{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){#figure{transition:none}}
+@media(forced-colors:active){#gate:focus-within,#figure{outline:2px solid ButtonText}}
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="wrap line">
+    <span class="name" lang="en">Research</span>
+    <span class="imprints" lang="en"><i>Cell</i><i>Nature</i><i>Science</i></span>
+  </div>
+</header>
+<main>
+  <section class="front" aria-labelledby="headline">
+    <svg class="land" viewBox="0 0 1440 420" preserveAspectRatio="none" fill="none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="mist"><stop stop-color="#479479" stop-opacity=".32"/><stop offset=".36" stop-color="#67a08b" stop-opacity="0"/><stop offset=".64" stop-color="#67a08b" stop-opacity="0"/><stop offset="1" stop-color="#479479" stop-opacity=".32"/></linearGradient></defs><path d="M-3 133C114 116 176 341 272 318S430 337 610 432M830 438C1020 312 1035 341 1154 296S1360 150 1443 180M-3 143C112 125 177 339 277 320S430 339 610 433M830 439C1020 317 1041 334 1159 298S1360 154 1443 186M-3 154C110 134 178 338 282 322S430 341 610 435M830 440C1020 323 1047 328 1165 300S1360 158 1443 192M-3 164C109 143 179 336 288 325S430 343 610 437M830 442C1020 329 1054 321 1171 302S1360 163 1443 199M-3 175C107 152 180 335 293 327S430 345 610 438M830 443C1020 334 1060 315 1176 304S1360 167 1443 205M-3 185C106 161 181 333 298 329S430 347 610 440M830 444C1020 340 1067 308 1182 306S1360 172 1443 212M-3 196C104 170 182 332 304 332S430 349 610 442M830 446C1020 346 1073 302 1188 308S1360 176 1443 218M-3 207C102 179 183 330 309 334S430 351 610 443M830 447C1020 351 1080 296 1193 310S1360 180 1443 225M-3 217C101 188 184 329 314 337S430 353 610 445M830 448C1020 357 1086 289 1199 312S1360 185 1443 231M-3 228C99 197 185 327 320 339S430 355 610 447M830 450C1020 363 1093 283 1205 314S1360 189 1443 238M-3 238C98 206 186 326 325 341S430 357 610 448M830 451C1020 368 1099 276 1211 316S1360 194 1443 244M-3 249C96 215 187 324 330 344S430 359 610 450M830 452C1020 374 1106 270 1216 318S1360 198 1443 251M-3 260C95 225 188 323 336 346S430 361 610 452M830 454C1020 380 1112 264 1222 320S1360 203 1443 257M-3 270C93 234 189 322 341 348S430 363 610 453M830 455C1020 385 1118 257 1228 322S1360 207 1443 263M-3 281C91 243 190 320 346 351S430 365 610 455M830 456C1020 391 1125 251 1233 324S1360 211 1443 270M-3 291C90 252 191 319 352 353S430 367 610 457M830 458C1020 397 1131 244 1239 326S1360 216 1443 276M-3 302C88 261 192 317 357 356S430 369 610 458M830 459C1020 402 1138 238 1245 328S1360 220 1443 283M-3 312C87 270 193 316 362 358S430 371 610 460M830 460C1020 408 1144 231 1251 330S1360 225 1443 289M-3 323C85 279 194 314 368 360S430 373 610 462M830 462C1020 414 1151 225 1256 332S1360 229 1443 296M-3 334C83 288 195 313 373 363S430 375 610 463M830 463C1020 419 1157 219 1262 334S1360 233 1443 302M-3 344C82 297 196 311 378 365S430 377 610 465M830 464C1020 425 1164 212 1268 336S1360 238 1443 309M-3 355C80 306 197 310 384 367S430 379 610 467M830 466C1020 431 1170 206 1273 338S1360 242 1443 315M-3 365C79 315 198 308 389 370S430 381 610 468M830 467C1020 436 1177 199 1279 340S1360 247 1443 322M-3 376C77 324 199 307 394 372S430 383 610 470M830 468C1020 442 1183 193 1285 342S1360 251 1443 328M-3 387C76 334 200 306 400 375S430 385 610 472M830 470C1020 448 1190 187 1291 344S1360 256 1443 335" stroke="url(#mist)" stroke-width=".9" vector-effect="non-scaling-stroke"/></svg>
+    <div class="focus wrap">
+      <h1 id="headline"><span lang="en">CNS</span> 论文插图库与辅助绘图</h1>
+      <p class="intro">上传草图，与论文原图对齐比较。<span>导入 CSV，用自己的数据重绘曲线图或配对图。</span></p>
+      <form id="gate" aria-label="进入图库" method="post">
+        <label class="field">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><rect x="4.5" y="10" width="15" height="11" rx="2.4"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 14v3"/></svg>
+          <input id="pass" type="password" inputmode="numeric" autocomplete="off" spellcheck="false" aria-label="访问口令" aria-describedby="status" placeholder="请输入访问口令" maxlength="96" required>
+        </label>
+        <button id="figure" type="submit" disabled><span>进入图库</span><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="M3.5 12h16m-6.5-6.5 6.5 6.5-6.5 6.5"/></svg></button>
+        <p id="status" role="alert"></p>
+      </form>
+    </div>
+  </section>
+  <section id="collection" class="wrap" aria-labelledby="collectionTitle">
+    <div class="summary">
+      <h2 id="collectionTitle">收录期刊</h2>
+      <div class="metrics"><span><b>469</b> 幅插图</span><span><b>340</b> 篇论文</span><span><b>94</b> 种期刊</span></div>
+    </div>
+    <ul class="shelves">
+      <li><span class="thumb"><svg width="96" height="82" viewBox="0 0 96 82" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M82.0 41.0 A34 34 0 0 1 73.1 63.9" stroke="#188a79" stroke-width="4.5" opacity="1"/><path d="M78.0 41.0L74.0 41.0" stroke="#188a79" stroke-width="1.5" opacity="1"/><path d="M71.0 41.0Q48 41 45.0 63.8" stroke="#188a79" stroke-width="0.9" opacity="0.62"/><path d="M86.0 41.0L87.5 41.0" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M77.9 43.5L74.6 43.2" stroke="#188a79" stroke-width="1.5" opacity="1"/><path d="M70.9 42.9Q48 41 25.5 45.6" stroke="#188a79" stroke-width="0.9" opacity="0.62"/><path d="M85.9 44.1L87.4 44.2" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M77.6 45.9L74.9 45.5" stroke="#188a79" stroke-width="1.5" opacity="1"/><path d="M70.7 44.8Q48 41 30.2 55.5" stroke="#188a79" stroke-width="0.9" opacity="0.62"/><path d="M85.5 47.2L87.0 47.4" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M77.1 48.3L74.9 47.7" stroke="#188a79" stroke-width="1.5" opacity="1"/><path d="M70.3 46.6Q48 41 58.6 61.4" stroke="#188a79" stroke-width="0.9" opacity="0.62"/><path d="M84.9 50.3L86.3 50.6" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M76.4 50.7L74.3 50.0" stroke="#188a79" stroke-width="1.5" opacity="1"/><path d="M69.8 48.4Q48 41 60.5 60.3" stroke="#188a79" stroke-width="0.9" opacity="0.62"/><path d="M84.0 53.2L85.4 53.7" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M75.5 53.0L73.3 52.0" stroke="#188a79" stroke-width="1.5" opacity="1"/><path d="M69.1 50.2Q48 41 30.5 55.9" stroke="#188a79" stroke-width="0.9" opacity="0.62"/><path d="M82.9 56.1L84.2 56.7" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M74.4 55.2L71.9 53.8" stroke="#188a79" stroke-width="1.5" opacity="1"/><path d="M68.3 51.9Q48 41 25.7 35.3" stroke="#188a79" stroke-width="0.9" opacity="0.62"/><path d="M81.5 59.0L82.8 59.7" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M73.2 57.3L70.2 55.4" stroke="#188a79" stroke-width="1.5" opacity="1"/><path d="M67.3 53.5Q48 41 28.8 53.6" stroke="#188a79" stroke-width="0.9" opacity="0.62"/><path d="M79.9 61.6L81.2 62.4" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M71.8 59.3L68.4 56.7" stroke="#188a79" stroke-width="1.5" opacity="1"/><path d="M66.2 55.0Q48 41 54.1 63.2" stroke="#188a79" stroke-width="0.9" opacity="0.62"/><path d="M78.1 64.2L79.3 65.1" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M72.0 65.0 A34 34 0 0 1 49.5 75.0" stroke="#53b4aa" stroke-width="4.5" opacity="1"/><path d="M69.2 62.2L65.5 58.5" stroke="#53b4aa" stroke-width="1.5" opacity="1"/><path d="M64.3 57.3Q48 41 29.8 55.0" stroke="#53b4aa" stroke-width="0.9" opacity="0.62"/><path d="M74.9 67.9L75.9 68.9" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M67.4 63.9L63.7 59.6" stroke="#53b4aa" stroke-width="1.5" opacity="1"/><path d="M62.9 58.5Q48 41 28.8 28.3" stroke="#53b4aa" stroke-width="0.9" opacity="0.62"/><path d="M72.6 70.0L73.5 71.1" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M65.5 65.4L62.1 60.7" stroke="#53b4aa" stroke-width="1.5" opacity="1"/><path d="M61.4 59.7Q48 41 25.1 38.7" stroke="#53b4aa" stroke-width="0.9" opacity="0.62"/><path d="M70.1 71.9L71.0 73.1" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M63.4 66.7L60.5 61.9" stroke="#53b4aa" stroke-width="1.5" opacity="1"/><path d="M59.8 60.7Q48 41 41.1 62.9" stroke="#53b4aa" stroke-width="0.9" opacity="0.62"/><path d="M67.5 73.6L68.3 74.9" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M61.2 67.9L59.0 63.3" stroke="#53b4aa" stroke-width="1.5" opacity="1"/><path d="M58.2 61.6Q48 41 43.2 63.5" stroke="#53b4aa" stroke-width="0.9" opacity="0.62"/><path d="M64.8 75.1L65.4 76.4" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M59.0 68.9L57.3 64.7" stroke="#53b4aa" stroke-width="1.5" opacity="1"/><path d="M56.4 62.4Q48 41 25.1 39.1" stroke="#53b4aa" stroke-width="0.9" opacity="0.62"/><path d="M61.9 76.4L62.5 77.7" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M56.7 69.7L55.6 66.1" stroke="#53b4aa" stroke-width="1.5" opacity="1"/><path d="M54.7 63.0Q48 41 36.3 21.2" stroke="#53b4aa" stroke-width="0.9" opacity="0.62"/><path d="M59.0 77.4L59.4 78.8" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M54.3 70.3L53.6 67.3" stroke="#53b4aa" stroke-width="1.5" opacity="1"/><path d="M52.8 63.5Q48 41 25.5 36.3" stroke="#53b4aa" stroke-width="0.9" opacity="0.62"/><path d="M56.0 78.2L56.3 79.6" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M51.9 70.7L51.5 68.2" stroke="#53b4aa" stroke-width="1.5" opacity="1"/><path d="M51.0 63.8Q48 41 36.6 61.0" stroke="#53b4aa" stroke-width="0.9" opacity="0.62"/><path d="M52.9 78.7L53.1 80.2" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M48.0 75.0 A34 34 0 0 1 25.1 66.1" stroke="#5692ca" stroke-width="4.5" opacity="1"/><path d="M48.0 71.0L48.0 68.8" stroke="#5692ca" stroke-width="1.5" opacity="1"/><path d="M48.0 64.0Q48 41 25.2 38.0" stroke="#5692ca" stroke-width="0.9" opacity="0.62"/><path d="M48.0 79.0L48.0 80.5" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M45.5 70.9L45.7 68.6" stroke="#5692ca" stroke-width="1.5" opacity="1"/><path d="M46.1 63.9Q48 41 43.4 18.5" stroke="#5692ca" stroke-width="0.9" opacity="0.62"/><path d="M44.9 78.9L44.8 80.4" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M43.1 70.6L43.6 67.9" stroke="#5692ca" stroke-width="1.5" opacity="1"/><path d="M44.2 63.7Q48 41 33.5 23.2" stroke="#5692ca" stroke-width="0.9" opacity="0.62"/><path d="M41.8 78.5L41.6 80.0" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M40.7 70.1L41.5 66.8" stroke="#5692ca" stroke-width="1.5" opacity="1"/><path d="M42.4 63.3Q48 41 27.6 51.6" stroke="#5692ca" stroke-width="0.9" opacity="0.62"/><path d="M38.7 77.9L38.4 79.3" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M38.3 69.4L39.7 65.5" stroke="#5692ca" stroke-width="1.5" opacity="1"/><path d="M40.6 62.8Q48 41 28.7 53.5" stroke="#5692ca" stroke-width="0.9" opacity="0.62"/><path d="M35.8 77.0L35.3 78.4" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M36.0 68.5L38.0 64.1" stroke="#5692ca" stroke-width="1.5" opacity="1"/><path d="M38.8 62.1Q48 41 33.1 23.5" stroke="#5692ca" stroke-width="0.9" opacity="0.62"/><path d="M32.9 75.9L32.3 77.2" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M33.8 67.4L36.4 62.7" stroke="#5692ca" stroke-width="1.5" opacity="1"/><path d="M37.1 61.3Q48 41 53.7 18.7" stroke="#5692ca" stroke-width="0.9" opacity="0.62"/><path d="M30.0 74.5L29.3 75.8" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M31.7 66.2L34.8 61.4" stroke="#5692ca" stroke-width="1.5" opacity="1"/><path d="M35.5 60.3Q48 41 35.4 21.8" stroke="#5692ca" stroke-width="0.9" opacity="0.62"/><path d="M27.4 72.9L26.6 74.2" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M29.7 64.8L33.2 60.2" stroke="#5692ca" stroke-width="1.5" opacity="1"/><path d="M34.0 59.2Q48 41 25.8 47.1" stroke="#5692ca" stroke-width="0.9" opacity="0.62"/><path d="M24.8 71.1L23.9 72.3" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M24.0 65.0 A34 34 0 0 1 14.0 42.5" stroke="#8575b0" stroke-width="4.5" opacity="1"/><path d="M26.8 62.2L30.5 58.5" stroke="#8575b0" stroke-width="1.5" opacity="1"/><path d="M31.7 57.3Q48 41 34.0 22.8" stroke="#8575b0" stroke-width="0.9" opacity="0.62"/><path d="M21.1 67.9L20.1 68.9" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M25.1 60.4L28.7 57.4" stroke="#8575b0" stroke-width="1.5" opacity="1"/><path d="M30.5 55.9Q48 41 60.7 21.8" stroke="#8575b0" stroke-width="0.9" opacity="0.62"/><path d="M19.0 65.6L17.9 66.5" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M23.6 58.5L26.8 56.2" stroke="#8575b0" stroke-width="1.5" opacity="1"/><path d="M29.3 54.4Q48 41 50.3 18.1" stroke="#8575b0" stroke-width="0.9" opacity="0.62"/><path d="M17.1 63.1L15.9 64.0" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M22.3 56.4L25.0 54.8" stroke="#8575b0" stroke-width="1.5" opacity="1"/><path d="M28.3 52.8Q48 41 26.1 34.1" stroke="#8575b0" stroke-width="0.9" opacity="0.62"/><path d="M15.4 60.5L14.1 61.3" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M21.1 54.2L23.5 53.1" stroke="#8575b0" stroke-width="1.5" opacity="1"/><path d="M27.4 51.2Q48 41 25.5 36.2" stroke="#8575b0" stroke-width="0.9" opacity="0.62"/><path d="M13.9 57.8L12.6 58.4" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M20.1 52.0L22.2 51.2" stroke="#8575b0" stroke-width="1.5" opacity="1"/><path d="M26.6 49.4Q48 41 49.9 18.1" stroke="#8575b0" stroke-width="0.9" opacity="0.62"/><path d="M12.6 54.9L11.3 55.5" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M19.3 49.7L21.4 49.0" stroke="#8575b0" stroke-width="1.5" opacity="1"/><path d="M26.0 47.7Q48 41 67.8 29.3" stroke="#8575b0" stroke-width="0.9" opacity="0.62"/><path d="M11.6 52.0L10.2 52.4" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M18.7 47.3L21.0 46.8" stroke="#8575b0" stroke-width="1.5" opacity="1"/><path d="M25.5 45.8Q48 41 52.7 18.5" stroke="#8575b0" stroke-width="0.9" opacity="0.62"/><path d="M10.8 49.0L9.4 49.3" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M18.3 44.9L21.1 44.5" stroke="#8575b0" stroke-width="1.5" opacity="1"/><path d="M25.2 44.0Q48 41 28.0 29.6" stroke="#8575b0" stroke-width="0.9" opacity="0.62"/><path d="M10.3 45.9L8.8 46.1" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M14.0 41.0 A34 34 0 0 1 22.9 18.1" stroke="#cf7f9e" stroke-width="4.5" opacity="1"/><path d="M18.0 41.0L22.0 41.0" stroke="#cf7f9e" stroke-width="1.5" opacity="1"/><path d="M25.0 41.0Q48 41 51.0 18.2" stroke="#cf7f9e" stroke-width="0.9" opacity="0.62"/><path d="M10.0 41.0L8.5 41.0" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M18.1 38.5L22.8 38.9" stroke="#cf7f9e" stroke-width="1.5" opacity="1"/><path d="M25.1 39.1Q48 41 70.5 36.4" stroke="#cf7f9e" stroke-width="0.9" opacity="0.62"/><path d="M10.1 37.9L8.6 37.8" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M18.4 36.1L23.6 37.0" stroke="#cf7f9e" stroke-width="1.5" opacity="1"/><path d="M25.3 37.2Q48 41 65.8 26.5" stroke="#cf7f9e" stroke-width="0.9" opacity="0.62"/><path d="M10.5 34.8L9.0 34.6" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M18.9 33.7L24.4 35.1" stroke="#cf7f9e" stroke-width="1.5" opacity="1"/><path d="M25.7 35.4Q48 41 37.4 20.6" stroke="#cf7f9e" stroke-width="0.9" opacity="0.62"/><path d="M11.1 31.7L9.7 31.4" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M19.6 31.3L25.1 33.2" stroke="#cf7f9e" stroke-width="1.5" opacity="1"/><path d="M26.2 33.6Q48 41 35.5 21.7" stroke="#cf7f9e" stroke-width="0.9" opacity="0.62"/><path d="M12.0 28.8L10.6 28.3" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M20.5 29.0L25.6 31.3" stroke="#cf7f9e" stroke-width="1.5" opacity="1"/><path d="M26.9 31.8Q48 41 65.5 26.1" stroke="#cf7f9e" stroke-width="0.9" opacity="0.62"/><path d="M13.1 25.9L11.8 25.3" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M21.6 26.8L26.1 29.3" stroke="#cf7f9e" stroke-width="1.5" opacity="1"/><path d="M27.7 30.1Q48 41 70.3 46.7" stroke="#cf7f9e" stroke-width="0.9" opacity="0.62"/><path d="M14.5 23.0L13.2 22.3" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M22.8 24.7L26.6 27.1" stroke="#cf7f9e" stroke-width="1.5" opacity="1"/><path d="M28.7 28.5Q48 41 67.2 28.4" stroke="#cf7f9e" stroke-width="0.9" opacity="0.62"/><path d="M16.1 20.4L14.8 19.6" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M24.2 22.7L27.2 25.0" stroke="#cf7f9e" stroke-width="1.5" opacity="1"/><path d="M29.8 27.0Q48 41 41.9 18.8" stroke="#cf7f9e" stroke-width="0.9" opacity="0.62"/><path d="M17.9 17.8L16.7 16.9" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M24.0 17.0 A34 34 0 0 1 46.5 7.0" stroke="#ed8565" stroke-width="4.5" opacity="1"/><path d="M26.8 19.8L28.7 21.7" stroke="#ed8565" stroke-width="1.5" opacity="1"/><path d="M31.7 24.7Q48 41 66.2 27.0" stroke="#ed8565" stroke-width="0.9" opacity="0.62"/><path d="M21.1 14.1L20.1 13.1" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M28.6 18.1L30.1 19.9" stroke="#ed8565" stroke-width="1.5" opacity="1"/><path d="M33.1 23.5Q48 41 67.2 53.7" stroke="#ed8565" stroke-width="0.9" opacity="0.62"/><path d="M23.4 12.0L22.5 10.9" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M30.5 16.6L31.8 18.4" stroke="#ed8565" stroke-width="1.5" opacity="1"/><path d="M34.6 22.3Q48 41 70.9 43.3" stroke="#ed8565" stroke-width="0.9" opacity="0.62"/><path d="M25.9 10.1L25.0 8.9" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M32.6 15.3L33.8 17.3" stroke="#ed8565" stroke-width="1.5" opacity="1"/><path d="M36.2 21.3Q48 41 54.9 19.1" stroke="#ed8565" stroke-width="0.9" opacity="0.62"/><path d="M28.5 8.4L27.7 7.1" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M34.8 14.1L36.0 16.6" stroke="#ed8565" stroke-width="1.5" opacity="1"/><path d="M37.8 20.4Q48 41 52.8 18.5" stroke="#ed8565" stroke-width="0.9" opacity="0.62"/><path d="M31.2 6.9L30.6 5.6" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M37.0 13.1L38.3 16.3" stroke="#ed8565" stroke-width="1.5" opacity="1"/><path d="M39.6 19.6Q48 41 70.9 42.9" stroke="#ed8565" stroke-width="0.9" opacity="0.62"/><path d="M34.1 5.6L33.5 4.3" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M39.3 12.3L40.5 16.3" stroke="#ed8565" stroke-width="1.5" opacity="1"/><path d="M41.3 19.0Q48 41 59.7 60.8" stroke="#ed8565" stroke-width="0.9" opacity="0.62"/><path d="M37.0 4.6L36.6 3.2" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M41.7 11.7L42.7 16.4" stroke="#ed8565" stroke-width="1.5" opacity="1"/><path d="M43.2 18.5Q48 41 70.5 45.7" stroke="#ed8565" stroke-width="0.9" opacity="0.62"/><path d="M40.0 3.8L39.7 2.4" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M44.1 11.3L44.8 16.6" stroke="#ed8565" stroke-width="1.5" opacity="1"/><path d="M45.0 18.2Q48 41 59.4 21.0" stroke="#ed8565" stroke-width="0.9" opacity="0.62"/><path d="M43.1 3.3L42.9 1.8" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M48.0 7.0 A34 34 0 0 1 70.9 15.9" stroke="#deb14e" stroke-width="4.5" opacity="1"/><path d="M48.0 11.0L48.0 16.8" stroke="#deb14e" stroke-width="1.5" opacity="1"/><path d="M48.0 18.0Q48 41 70.8 44.0" stroke="#deb14e" stroke-width="0.9" opacity="0.62"/><path d="M48.0 3.0L48.0 1.5" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M50.5 11.1L50.0 16.7" stroke="#deb14e" stroke-width="1.5" opacity="1"/><path d="M49.9 18.1Q48 41 52.6 63.5" stroke="#deb14e" stroke-width="0.9" opacity="0.62"/><path d="M51.1 3.1L51.2 1.6" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M52.9 11.4L52.0 16.6" stroke="#deb14e" stroke-width="1.5" opacity="1"/><path d="M51.8 18.3Q48 41 62.5 58.8" stroke="#deb14e" stroke-width="0.9" opacity="0.62"/><path d="M54.2 3.5L54.4 2.0" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M55.3 11.9L54.2 16.4" stroke="#deb14e" stroke-width="1.5" opacity="1"/><path d="M53.6 18.7Q48 41 68.4 30.4" stroke="#deb14e" stroke-width="0.9" opacity="0.62"/><path d="M57.3 4.1L57.6 2.7" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M57.7 12.6L56.4 16.3" stroke="#deb14e" stroke-width="1.5" opacity="1"/><path d="M55.4 19.2Q48 41 67.3 28.5" stroke="#deb14e" stroke-width="0.9" opacity="0.62"/><path d="M60.2 5.0L60.7 3.6" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M60.0 13.5L58.7 16.4" stroke="#deb14e" stroke-width="1.5" opacity="1"/><path d="M57.2 19.9Q48 41 62.9 58.5" stroke="#deb14e" stroke-width="0.9" opacity="0.62"/><path d="M63.1 6.1L63.7 4.8" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M62.2 14.6L60.9 16.9" stroke="#deb14e" stroke-width="1.5" opacity="1"/><path d="M58.9 20.7Q48 41 42.3 63.3" stroke="#deb14e" stroke-width="0.9" opacity="0.62"/><path d="M66.0 7.5L66.7 6.2" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M64.3 15.8L63.1 17.7" stroke="#deb14e" stroke-width="1.5" opacity="1"/><path d="M60.5 21.7Q48 41 60.6 60.2" stroke="#deb14e" stroke-width="0.9" opacity="0.62"/><path d="M68.6 9.1L69.4 7.8" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M66.3 17.2L64.9 19.0" stroke="#deb14e" stroke-width="1.5" opacity="1"/><path d="M62.0 22.8Q48 41 70.2 34.9" stroke="#deb14e" stroke-width="0.9" opacity="0.62"/><path d="M71.2 10.9L72.1 9.7" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M72.0 17.0 A34 34 0 0 1 82.0 39.5" stroke="#b6ce79" stroke-width="4.5" opacity="1"/><path d="M69.2 19.8L67.3 21.7" stroke="#b6ce79" stroke-width="1.5" opacity="1"/><path d="M64.3 24.7Q48 41 62.0 59.2" stroke="#b6ce79" stroke-width="0.9" opacity="0.62"/><path d="M74.9 14.1L75.9 13.1" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M70.9 21.6L68.3 23.8" stroke="#b6ce79" stroke-width="1.5" opacity="1"/><path d="M65.5 26.1Q48 41 35.3 60.2" stroke="#b6ce79" stroke-width="0.9" opacity="0.62"/><path d="M77.0 16.4L78.1 15.5" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M72.4 23.5L69.1 25.9" stroke="#b6ce79" stroke-width="1.5" opacity="1"/><path d="M66.7 27.6Q48 41 45.7 63.9" stroke="#b6ce79" stroke-width="0.9" opacity="0.62"/><path d="M78.9 18.9L80.1 18.0" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M73.7 25.6L69.6 28.0" stroke="#b6ce79" stroke-width="1.5" opacity="1"/><path d="M67.7 29.2Q48 41 69.9 47.9" stroke="#b6ce79" stroke-width="0.9" opacity="0.62"/><path d="M80.6 21.5L81.9 20.7" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M74.9 27.8L70.1 30.1" stroke="#b6ce79" stroke-width="1.5" opacity="1"/><path d="M68.6 30.8Q48 41 70.5 45.8" stroke="#b6ce79" stroke-width="0.9" opacity="0.62"/><path d="M82.1 24.2L83.4 23.6" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M75.9 30.0L70.6 32.1" stroke="#b6ce79" stroke-width="1.5" opacity="1"/><path d="M69.4 32.6Q48 41 46.1 63.9" stroke="#b6ce79" stroke-width="0.9" opacity="0.62"/><path d="M83.4 27.1L84.7 26.5" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M76.7 32.3L71.2 34.0" stroke="#b6ce79" stroke-width="1.5" opacity="1"/><path d="M70.0 34.3Q48 41 28.2 52.7" stroke="#b6ce79" stroke-width="0.9" opacity="0.62"/><path d="M84.4 30.0L85.8 29.6" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M77.3 34.7L71.9 35.9" stroke="#b6ce79" stroke-width="1.5" opacity="1"/><path d="M70.5 36.2Q48 41 43.3 63.5" stroke="#b6ce79" stroke-width="0.9" opacity="0.62"/><path d="M85.2 33.0L86.6 32.7" stroke="#687872" stroke-width="0.5" opacity="1"/><path d="M77.7 37.1L72.7 37.8" stroke="#b6ce79" stroke-width="1.5" opacity="1"/><path d="M70.8 38.0Q48 41 68.0 52.4" stroke="#b6ce79" stroke-width="0.9" opacity="0.62"/><path d="M85.7 36.1L87.2 35.9" stroke="#687872" stroke-width="0.5" opacity="1"/></svg></span><span><b>CNS 主刊 <strong>53 幅</strong></b><small>Cell · Nature · Science</small></span></li>
+      <li><span class="thumb"><svg width="96" height="82" viewBox="0 0 96 82" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="13" y="12" width="6.5" height="6.5" fill="#f6be99"/><rect x="13" y="19" width="6.5" height="6.5" fill="#deecec"/><rect x="13" y="26" width="6.5" height="6.5" fill="#88adcb"/><rect x="13" y="33" width="6.5" height="6.5" fill="#515fa8"/><rect x="13" y="40" width="6.5" height="6.5" fill="#515fa8"/><rect x="13" y="47" width="6.5" height="6.5" fill="#697bbb"/><rect x="13" y="54" width="6.5" height="6.5" fill="#88adcb"/><rect x="13" y="61" width="6.5" height="6.5" fill="#a5cbd7"/><rect x="13" y="68" width="6.5" height="6.5" fill="#a5cbd7"/><rect x="20" y="12" width="6.5" height="6.5" fill="#eb8a74"/><rect x="20" y="19" width="6.5" height="6.5" fill="#fcdfc1"/><rect x="20" y="26" width="6.5" height="6.5" fill="#a5cbd7"/><rect x="20" y="33" width="6.5" height="6.5" fill="#697bbb"/><rect x="20" y="40" width="6.5" height="6.5" fill="#697bbb"/><rect x="20" y="47" width="6.5" height="6.5" fill="#88adcb"/><rect x="20" y="54" width="6.5" height="6.5" fill="#a5cbd7"/><rect x="20" y="61" width="6.5" height="6.5" fill="#a5cbd7"/><rect x="20" y="68" width="6.5" height="6.5" fill="#88adcb"/><rect x="27" y="12" width="6.5" height="6.5" fill="#bf5c5d"/><rect x="27" y="19" width="6.5" height="6.5" fill="#f6be99"/><rect x="27" y="26" width="6.5" height="6.5" fill="#deecec"/><rect x="27" y="33" width="6.5" height="6.5" fill="#a5cbd7"/><rect x="27" y="40" width="6.5" height="6.5" fill="#a5cbd7"/><rect x="27" y="47" width="6.5" height="6.5" fill="#deecec"/><rect x="27" y="54" width="6.5" height="6.5" fill="#deecec"/><rect x="27" y="61" width="6.5" height="6.5" fill="#a5cbd7"/><rect x="27" y="68" width="6.5" height="6.5" fill="#697bbb"/><rect x="34" y="12" width="6.5" height="6.5" fill="#eb8a74"/><rect x="34" y="19" width="6.5" height="6.5" fill="#f6be99"/><rect x="34" y="26" width="6.5" height="6.5" fill="#fcdfc1"/><rect x="34" y="33" width="6.5" height="6.5" fill="#fcdfc1"/><rect x="34" y="40" width="6.5" height="6.5" fill="#f6be99"/><rect x="34" y="47" width="6.5" height="6.5" fill="#f6be99"/><rect x="34" y="54" width="6.5" height="6.5" fill="#f6be99"/><rect x="34" y="61" width="6.5" height="6.5" fill="#deecec"/><rect x="34" y="68" width="6.5" height="6.5" fill="#697bbb"/><rect x="41" y="12" width="6.5" height="6.5" fill="#f6be99"/><rect x="41" y="19" width="6.5" height="6.5" fill="#fcdfc1"/><rect x="41" y="26" width="6.5" height="6.5" fill="#fcdfc1"/><rect x="41" y="33" width="6.5" height="6.5" fill="#f6be99"/><rect x="41" y="40" width="6.5" height="6.5" fill="#eb8a74"/><rect x="41" y="47" width="6.5" height="6.5" fill="#bf5c5d"/><rect x="41" y="54" width="6.5" height="6.5" fill="#eb8a74"/><rect x="41" y="61" width="6.5" height="6.5" fill="#fcdfc1"/><rect x="41" y="68" width="6.5" height="6.5" fill="#88adcb"/><rect x="48" y="12" width="6.5" height="6.5" fill="#deecec"/><rect x="48" y="19" width="6.5" height="6.5" fill="#a5cbd7"/><rect x="48" y="26" width="6.5" height="6.5" fill="#deecec"/><rect x="48" y="33" width="6.5" height="6.5" fill="#f6be99"/><rect x="48" y="40" width="6.5" height="6.5" fill="#bf5c5d"/><rect x="48" y="47" width="6.5" height="6.5" fill="#bf5c5d"/><rect x="48" y="54" width="6.5" height="6.5" fill="#eb8a74"/><rect x="48" y="61" width="6.5" height="6.5" fill="#fcdfc1"/><rect x="48" y="68" width="6.5" height="6.5" fill="#deecec"/><rect x="55" y="12" width="6.5" height="6.5" fill="#697bbb"/><rect x="55" y="19" width="6.5" height="6.5" fill="#88adcb"/><rect x="55" y="26" width="6.5" height="6.5" fill="#deecec"/><rect x="55" y="33" width="6.5" height="6.5" fill="#f6be99"/><rect x="55" y="40" width="6.5" height="6.5" fill="#bf5c5d"/><rect x="55" y="47" width="6.5" height="6.5" fill="#bf5c5d"/><rect x="55" y="54" width="6.5" height="6.5" fill="#eb8a74"/><rect x="55" y="61" width="6.5" height="6.5" fill="#fcdfc1"/><rect x="55" y="68" width="6.5" height="6.5" fill="#fcdfc1"/><rect x="62" y="12" width="6.5" height="6.5" fill="#515fa8"/><rect x="62" y="19" width="6.5" height="6.5" fill="#697bbb"/><rect x="62" y="26" width="6.5" height="6.5" fill="#a5cbd7"/><rect x="62" y="33" width="6.5" height="6.5" fill="#fcdfc1"/><rect x="62" y="40" width="6.5" height="6.5" fill="#f6be99"/><rect x="62" y="47" width="6.5" height="6.5" fill="#f6be99"/><rect x="62" y="54" width="6.5" height="6.5" fill="#fcdfc1"/><rect x="62" y="61" width="6.5" height="6.5" fill="#fcdfc1"/><rect x="62" y="68" width="6.5" height="6.5" fill="#fcdfc1"/><rect x="69" y="12" width="6.5" height="6.5" fill="#515fa8"/><rect x="69" y="19" width="6.5" height="6.5" fill="#515fa8"/><rect x="69" y="26" width="6.5" height="6.5" fill="#88adcb"/><rect x="69" y="33" width="6.5" height="6.5" fill="#deecec"/><rect x="69" y="40" width="6.5" height="6.5" fill="#deecec"/><rect x="69" y="47" width="6.5" height="6.5" fill="#deecec"/><rect x="69" y="54" width="6.5" height="6.5" fill="#a5cbd7"/><rect x="69" y="61" width="6.5" height="6.5" fill="#a5cbd7"/><rect x="69" y="68" width="6.5" height="6.5" fill="#fcdfc1"/><rect x="76" y="12" width="6.5" height="6.5" fill="#515fa8"/><rect x="76" y="19" width="6.5" height="6.5" fill="#697bbb"/><rect x="76" y="26" width="6.5" height="6.5" fill="#88adcb"/><rect x="76" y="33" width="6.5" height="6.5" fill="#a5cbd7"/><rect x="76" y="40" width="6.5" height="6.5" fill="#a5cbd7"/><rect x="76" y="47" width="6.5" height="6.5" fill="#88adcb"/><rect x="76" y="54" width="6.5" height="6.5" fill="#697bbb"/><rect x="76" y="61" width="6.5" height="6.5" fill="#88adcb"/><rect x="76" y="68" width="6.5" height="6.5" fill="#deecec"/><path d="M13.0 8h22.3" stroke="#188a79" stroke-width="3" opacity="1"/><path d="M36.3 8h22.3" stroke="#5692ca" stroke-width="3" opacity="1"/><path d="M59.6 8h22.3" stroke="#cf7f9e" stroke-width="3" opacity="1"/></svg></span><span><b>CNS 系列期刊 <strong>366 幅</strong></b><small>Nature Communications</small></span></li>
+      <li><span class="thumb"><svg width="96" height="82" viewBox="0 0 96 82" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 19h88" stroke="#c7d9d5" stroke-width="0.75" opacity="1"/><path d="M4.0 19.0L4.5 17.5L5.0 16.2L5.5 15.1L6.1 14.4L6.6 14.0L7.1 14.0L7.6 14.3L8.1 14.9L8.6 15.6L9.1 16.3L9.7 17.0L10.2 17.4L10.7 17.6L11.2 17.6L11.7 17.3L12.2 16.8L12.7 16.3L13.3 15.8L13.8 15.5L14.3 15.5L14.8 15.7L15.3 16.4L15.8 17.3L16.4 18.5L16.9 19.9L17.4 21.3L17.9 22.7L18.4 23.8L18.9 24.6L19.4 25.0L20.0 25.0L20.5 24.7L21.0 24.0L21.5 23.1L22.0 22.1L22.5 21.2L23.0 20.4L23.6 19.8L24.1 19.5L24.6 19.4L25.1 19.6L25.6 19.9L26.1 20.3L26.6 20.6L27.2 20.8L27.7 20.7L28.2 20.3L28.7 19.5L29.2 18.5L29.7 17.4L30.2 16.1L30.8 14.8L31.3 13.8L31.8 13.0L32.3 12.6L32.8 12.6L33.3 13.0L33.8 13.7L34.4 14.7L34.9 15.9L35.4 17.1L35.9 18.2L36.4 19.1L36.9 19.8L37.5 20.1L38.0 20.2L38.5 20.0L39.0 19.7L39.5 19.3L40.0 19.0L40.5 18.9L41.1 19.1L41.6 19.5L42.1 20.2L42.6 21.1L43.1 22.1L43.6 23.2L44.1 24.1L44.7 24.8L45.2 25.2L45.7 25.2L46.2 24.8L46.7 24.0L47.2 22.9L47.7 21.6L48.3 20.2L48.8 18.9L49.3 17.7L49.8 16.8L50.3 16.3L50.8 16.0L51.3 16.1L51.9 16.4L52.4 16.8L52.9 17.3L53.4 17.7L53.9 17.8L54.4 17.8L54.9 17.5L55.5 16.9L56.0 16.2L56.5 15.4L57.0 14.6L57.5 14.0L58.0 13.6L58.5 13.6L59.1 14.0L59.6 14.7L60.1 15.8L60.6 17.2L61.1 18.6L61.6 20.1L62.2 21.4L62.7 22.4L63.2 23.2L63.7 23.5L64.2 23.5L64.7 23.2L65.2 22.7L65.8 22.1L66.3 21.4L66.8 20.9L67.3 20.6L67.8 20.5L68.3 20.7L68.8 21.1L69.4 21.6L69.9 22.2L70.4 22.7L70.9 23.0L71.4 23.1L71.9 22.8L72.4 22.1L73.0 21.1L73.5 19.9L74.0 18.5L74.5 17.0L75.0 15.7L75.5 14.5L76.0 13.7L76.6 13.3L77.1 13.3L77.6 13.6L78.1 14.2L78.6 15.0L79.1 15.9L79.6 16.8L80.2 17.5L80.7 18.0L81.2 18.2L81.7 18.1L82.2 17.9L82.7 17.5L83.3 17.1L83.8 16.7L84.3 16.6L84.8 16.8L85.3 17.2L85.8 18.0L86.3 19.1L86.9 20.4L87.4 21.7L87.9 23.0L88.4 24.1L88.9 24.9L89.4 25.3L89.9 25.4L90.5 25.0L91.0 24.3L91.5 23.3L92.0 22.2" stroke="#5692ca" stroke-width="1.17" opacity="1"/><path d="M4 41h88" stroke="#c7d9d5" stroke-width="0.75" opacity="1"/><path d="M4.0 41.0L4.5 41.0L5.0 41.0L5.5 41.0L6.1 41.0L6.6 41.0L7.1 41.0L7.6 41.0L8.1 41.1L8.6 41.1L9.1 41.1L9.7 41.2L10.2 41.1L10.7 40.9L11.2 40.3L11.7 39.2L12.2 37.4L12.7 35.0L13.3 32.4L13.8 30.2L14.3 29.3L14.8 30.0L15.3 32.2L15.8 35.2L16.4 38.2L16.9 40.7L17.4 42.3L17.9 43.1L18.4 43.3L18.9 43.0L19.4 42.6L20.0 42.1L20.5 41.4L21.0 40.8L21.5 40.1L22.0 39.4L22.5 38.8L23.0 38.4L23.6 38.1L24.1 38.1L24.6 38.3L25.1 38.6L25.6 39.1L26.1 39.5L26.6 40.0L27.2 40.3L27.7 40.6L28.2 40.8L28.7 40.9L29.2 40.9L29.7 41.0L30.2 41.0L30.8 41.0L31.3 41.0L31.8 41.0L32.3 41.0L32.8 41.0L33.3 41.0L33.8 41.0L34.4 41.0L34.9 41.0L35.4 41.0L35.9 41.1L36.4 41.1L36.9 41.2L37.5 41.2L38.0 41.0L38.5 40.7L39.0 39.8L39.5 38.3L40.0 36.1L40.5 33.5L41.1 31.0L41.6 29.5L42.1 29.5L42.6 31.1L43.1 33.8L43.6 36.9L44.1 39.7L44.7 41.7L45.2 42.9L45.7 43.3L46.2 43.2L46.7 42.8L47.2 42.3L47.7 41.7L48.3 41.1L48.8 40.4L49.3 39.7L49.8 39.1L50.3 38.6L50.8 38.2L51.3 38.1L51.9 38.2L52.4 38.4L52.9 38.9L53.4 39.3L53.9 39.8L54.4 40.2L54.9 40.5L55.5 40.7L56.0 40.8L56.5 40.9L57.0 41.0L57.5 41.0L58.0 41.0L58.5 41.0L59.1 41.0L59.6 41.0L60.1 41.0L60.6 41.0L61.1 41.0L61.6 41.0L62.2 41.0L62.7 41.0L63.2 41.1L63.7 41.1L64.2 41.1L64.7 41.2L65.2 41.1L65.8 40.9L66.3 40.2L66.8 39.0L67.3 37.1L67.8 34.6L68.3 32.0L68.8 30.0L69.4 29.3L69.9 30.2L70.4 32.5L70.9 35.6L71.4 38.6L71.9 40.9L72.4 42.5L73.0 43.2L73.5 43.3L74.0 43.0L74.5 42.5L75.0 42.0L75.5 41.4L76.0 40.7L76.6 40.0L77.1 39.4L77.6 38.8L78.1 38.3L78.6 38.1L79.1 38.1L79.6 38.3L80.2 38.7L80.7 39.1L81.2 39.6L81.7 40.0L82.2 40.4L82.7 40.6L83.3 40.8L83.8 40.9L84.3 40.9L84.8 41.0L85.3 41.0L85.8 41.0L86.3 41.0L86.9 41.0L87.4 41.0L87.9 41.0L88.4 41.0L88.9 41.0L89.4 41.0L89.9 41.0L90.5 41.0L91.0 41.1L91.5 41.1L92.0 41.2" stroke="#ed8565" stroke-width="1.17" opacity="1"/><path d="M4 63h88" stroke="#c7d9d5" stroke-width="0.75" opacity="1"/><path d="M4.0 61.0L4.5 64.2L5.0 63.5L5.5 61.1L6.1 64.8L6.6 62.7L7.1 61.4L7.6 65.4L8.1 61.6L8.6 61.9L9.1 66.4L9.7 59.7L10.2 63.2L10.7 67.2L11.2 57.1L11.7 65.9L12.2 66.4L12.7 55.1L13.3 69.3L13.8 63.7L14.3 55.5L14.8 71.5L15.3 60.2L15.8 58.2L16.4 71.1L16.9 58.0L17.4 61.7L17.9 68.6L18.4 57.9L18.9 64.0L19.4 65.8L20.0 59.3L20.5 64.9L21.0 63.8L21.5 60.6L22.0 65.0L22.5 62.8L23.0 61.5L23.6 65.0L24.1 62.0L24.6 62.2L25.1 64.9L25.6 61.4L26.1 63.0L26.6 64.6L27.2 61.0L27.7 63.8L28.2 64.1L28.7 60.6L29.2 64.9L29.7 63.4L30.2 60.1L30.8 66.7L31.3 61.8L31.8 59.9L32.3 68.9L32.8 58.9L33.3 61.3L33.8 70.1L34.4 55.7L34.9 64.4L35.4 69.1L35.9 54.0L36.4 67.8L36.9 65.9L37.5 55.1L38.0 69.4L38.5 62.6L39.0 58.1L39.5 68.7L40.0 60.7L40.5 61.0L41.1 66.8L41.6 60.4L42.1 62.8L42.6 65.2L43.1 60.7L43.6 63.7L44.1 64.1L44.7 61.0L45.2 64.4L45.7 63.3L46.2 61.2L46.7 64.8L47.2 62.5L47.7 61.7L48.3 65.0L48.8 61.8L49.3 62.4L49.8 65.2L50.3 60.8L50.8 63.3L51.3 65.3L51.9 59.3L52.4 65.2L52.9 64.9L53.4 57.6L53.9 68.1L54.4 62.9L54.9 57.0L55.5 70.9L56.0 59.6L56.5 58.7L57.0 71.9L57.5 56.5L58.0 62.1L58.5 70.2L59.1 55.5L59.6 65.2L60.1 66.9L60.6 56.9L61.1 66.5L61.6 64.0L62.2 59.3L62.7 66.2L63.2 62.4L63.7 61.2L64.2 65.5L64.7 61.7L65.2 62.3L65.8 64.9L66.3 61.3L66.8 63.2L67.3 64.5L67.8 61.0L68.3 63.9L68.8 63.8L69.4 61.0L69.9 64.6L70.4 63.1L70.9 61.2L71.4 65.4L71.9 62.0L72.4 61.4L73.0 66.6L73.5 60.1L74.0 62.3L74.5 67.7L75.0 57.4L75.5 64.7L76.0 67.5L76.6 55.0L77.1 68.2L77.6 65.2L78.1 54.7L78.6 70.8L79.1 61.7L79.6 57.0L80.2 71.1L80.7 59.1L81.2 60.5L81.7 69.0L82.2 58.5L82.7 63.2L83.3 66.3L83.8 59.4L84.3 64.4L84.8 64.3L85.3 60.5L85.8 64.7L86.3 63.2L86.9 61.3L87.4 64.9L87.9 62.4L88.4 61.9L88.9 65.0L89.4 61.7L89.9 62.6L90.5 64.8L91.0 61.2L91.5 63.4L92.0 64.4" stroke="#188a79" stroke-width="1.17" opacity="1"/></svg></span><span><b>工程期刊 <strong>50 幅</strong></b><small>IEEE TNSRE · TBME · TPAMI</small></span></li>
+    </ul>
+  </section>
+</main>
+<script>
+'use strict';
 (() => {
- const ROOT='/research/', SUB=ROOT+'figure/', api='https://figure-atlas.genuinetuna130.chatgpt.site/portal/v1/';
- const slot='wp.research.session.v1';
- const expired=cap=>!cap || typeof cap.ticket!=='string'||!Number.isFinite(cap.expires)||cap.expires<=Date.now()/1000;
- const read=()=>{try{return JSON.parse(sessionStorage.getItem(slot))}catch{return null}};
- const clear=()=>{try{sessionStorage.removeItem(slot)}catch{}};
- if(window.top!==window.self){document.body.textContent='请在新标签页中打开科研工具。';return}
- const post=async(path,params,ms=20000)=>{
-  const controller=new AbortController(),alarm=setTimeout(()=>controller.abort(),ms);
-  try{return await fetch(api+path,{method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',
-   redirect:'error',cache:'no-store',signal:controller.signal,body:new URLSearchParams(params)})}
-  finally{clearTimeout(alarm)}
- };
- const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('wp.research.v1'):null;
-const form=document.querySelector('form'),pass=document.querySelector('#pass'),msg=document.querySelector('#status'),submit=form.querySelector('button');
- const say=s=>{msg.textContent=s};
- if(!expired(read())){location.replace(SUB);return}
- clear();
- if(location.hash==='#expired')say('本次访问已过期，请重新输入口令。');
- if(location.hash==='#storage')say('请允许此站点使用浏览器存储，再重新进入。');
- if(location.hash)history.replaceState(null,'',ROOT);
- submit.disabled=false;
- window.addEventListener('pageshow',ev=>{pass.value='';if(ev.persisted&&!expired(read()))location.replace(SUB)});
- channel?.addEventListener('message',e=>{if(e.data==='logout')clear()});
- form.addEventListener('submit',async ev=>{
-  ev.preventDefault();
-  if(submit.disabled||!pass.value)return;
-  const label=submit.textContent;
-  submit.disabled=true;submit.textContent='正在验证…';say('');
-  try{
-   const res=await post('login',{pass:pass.value});
-   pass.value='';
-   if(res.status===429){
-    const minutes=Math.ceil((Number(res.headers.get('Retry-After'))||60)/60);
-    say('尝试次数过多，请在 '+minutes+' 分钟后重试。');return
-   }
-   if(res.status===401||res.status===400){say('口令不正确，请重新输入。');pass.focus();return}
-   if(!res.ok)throw Error('unavailable');
-   const c=await res.json();if(expired(c))throw Error('expired');
-   try{sessionStorage.setItem(slot,JSON.stringify({ticket:c.ticket,expires:c.expires}))}
-   catch{say('请允许此站点使用浏览器存储，再重新进入。');return}
-   location.replace(SUB)
-  }catch{say('暂时无法连接图库，请检查网络后重试。')}
-  finally{pass.value='';submit.disabled=false;submit.textContent=label}
- });
-})();</script></body></html>
+  const base='/research/', gallery=base+'figure/';
+  const api='https://figure-atlas.genuinetuna130.chatgpt.site/portal/v1/';
+  const slot='wp.research.session.v1';
+  const form=document.querySelector('#gate'), pass=document.querySelector('#pass');
+  const submit=document.querySelector('#figure'), label=submit.querySelector('span'), msg=document.querySelector('#status');
+  const valid=v=>v && typeof v.ticket==='string' && v.ticket.length>0 && Number.isFinite(v.expires) && v.expires>Date.now()/1000;
+  const clear=()=>{try{sessionStorage.removeItem(slot)}catch{}};
+  const read=()=>{try{return JSON.parse(sessionStorage.getItem(slot))}catch{return null}};
+  function error(text){msg.textContent=text;pass.setAttribute('aria-invalid','true');pass.focus()}
+  function busy(state){
+    submit.disabled=state;
+    label.textContent=state?'验证中…':'进入图库';
+    pass.readOnly=state;
+  }
+  if(window.top!==window.self){document.body.textContent='请在新标签页中打开 Research。';return}
+  if(location.protocol==='file:'){
+    pass.disabled=true;
+    pass.placeholder='在网站输入口令';
+    form.onsubmit=event=>{event.preventDefault();location.assign('https://wp6wp6.github.io/research/')};
+    busy(false);
+    return;
+  }
+  if(location.hash==='#expired'||location.hash==='#storage')clear();
+  if(location.hash)history.replaceState(null,'',base);
+  try{sessionStorage.removeItem('research.open19')}catch{}
+  if(valid(read())){location.replace(gallery);return}
+  clear();
+  const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('wp.research.v1'):null;
+  channel?.addEventListener('message',ev=>{if(ev.data==='logout')clear()});
+  window.addEventListener('pageshow',ev=>{
+    pass.value='';
+    if(ev.persisted && valid(read()))location.replace(gallery);
+  });
+  pass.addEventListener('input',()=>{msg.textContent='';pass.removeAttribute('aria-invalid')});
+  busy(false);
+  form.addEventListener('submit',async ev=>{
+    ev.preventDefault();
+    if(submit.disabled||!pass.value)return;
+    const body=new URLSearchParams({pass:pass.value});
+    pass.value='';
+    busy(true);msg.textContent='';
+    const controller=new AbortController();
+    const alarm=setTimeout(()=>controller.abort(),20000);
+    try{
+      const res=await fetch(api+'login',{method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',
+        redirect:'error',cache:'no-store',signal:controller.signal,body});
+      if(res.status===429){
+        const wait=Number(res.headers.get('Retry-After'));
+        msg.textContent=wait>0?'尝试次数过多，请在 '+Math.ceil(wait/60)+' 分钟后重试。':'尝试次数过多，请稍后重试。';
+        return;
+      }
+      if(res.status===401||res.status===400){error('口令不正确，请重新输入。');return}
+      if(!res.ok)throw Error('unavailable');
+      const cap=await res.json();
+      if(!valid(cap))throw Error('expired');
+      try{
+        sessionStorage.setItem(slot,JSON.stringify({ticket:cap.ticket,expires:cap.expires}));
+        if(!valid(read()))throw Error('storage');
+      }catch{msg.textContent='请允许浏览器使用站点存储，再重新进入。';return}
+      location.replace(gallery);
+    }catch{msg.textContent='暂时无法连接图库，请检查网络后重试。'}
+    finally{clearTimeout(alarm);busy(false)}
+  });
+})();
+</script>
+</body>
+</html>
