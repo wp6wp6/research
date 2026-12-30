@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f6f9f4">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fVuWA7U/RC0+OkSiBIMfDZHs6K57lAXNJBP4uj7sBpo=' blob:; connect-src 'self'; img-src data: blob:; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wbJMybRqFEsXLRyVUemnQsT9UQ2rF6hTqwDBQNXkB1w=' blob:; connect-src 'self'; img-src data: blob:; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'">
 <title>Research · CNS 论文插图库与辅助绘图</title>
 <style id="gateTheme">
 *{box-sizing:border-box}
@@ -213,8 +213,13 @@ h2{font-size:19px;letter-spacing:.035em;font-weight:600}
    document.head.append(el)
   })
  }
+ function discard(){
+  // Late native close events must not inspect dialogs after the gallery is removed.
+  for(const dialog of document.querySelectorAll('dialog'))dialog.onclose=null;
+  document.body.replaceChildren()
+ }
  function close(){
-  closed=true;key=null;dispose();delete window.pilotMaterial;document.body.replaceChildren();
+  closed=true;key=null;dispose();delete window.pilotMaterial;discard();
   location.replace(home);
  }
  async function render(app){
@@ -264,7 +269,7 @@ h2{font-size:19px;letter-spacing:.035em;font-weight:600}
  });
  window.addEventListener('pagehide',()=>{
   field.value='';
-  if(live){closed=true;key=null;dispose();document.body.replaceChildren()}
+  if(live){closed=true;key=null;dispose();discard()}
  });
  window.addEventListener('pageshow',e=>{if(e.persisted&&closed)location.replace(home)});
 })();
