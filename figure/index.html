@@ -1,9 +1,10 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8">
+<link rel="preconnect" href="https://figure-atlas.genuinetuna130.chatgpt.site" crossorigin="anonymous">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sZtCBggNvTKYD6Ehj9idX4DbvN0LR1irf3VbafjlOpo=' blob:; connect-src https://figure-atlas.genuinetuna130.chatgpt.site/portal/v1/; img-src data: blob:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p448wFKYKaGiQRGv77MELp93py/thblfyjE2TOniZBI=' blob:; connect-src https://figure-atlas.genuinetuna130.chatgpt.site/portal/v1/; img-src data: blob:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'">
 <title>论文图例库 · Research</title>
 <style id="portalStyle">html{background:#f6f8f7;color:#14372e;font:16px/1.7 system-ui,sans-serif}body{display:grid;place-items:center;min-height:100vh;margin:0}#portalLoading{width:min(82vw,360px)}h1{margin:8px 0;font-size:28px}button{border:none;border-radius:6px;cursor:pointer;color:#fff;background:#075c49;font:inherit;padding:7px 20px;margin-right:10px}#exit{background:#e2ede7;color:#075c49}</style></head>
 <body><div id="portalLoading"><svg width="36" height="36" viewBox="0 0 42 42" aria-hidden="true">
@@ -22,13 +23,44 @@
  const read=()=>{try{return JSON.parse(sessionStorage.getItem(slot))}catch{return null}};
  const clear=()=>{try{sessionStorage.removeItem(slot)}catch{}};
  if(window.top!==window.self){document.body.textContent='请在新标签页中打开科研工具。';return}
- const post=async(path,params,ms=20000)=>{
-  const controller=new AbortController(),alarm=setTimeout(()=>controller.abort(),ms);
-  try{return await fetch(api+path,{method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',
-   redirect:'error',cache:'no-store',signal:controller.signal,body:new URLSearchParams(params)})}
-  finally{clearTimeout(alarm)}
- };
- const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('wp.research.v1'):null;
+  const embedded=/MicroMessenger|\bQQ\//i.test(navigator.userAgent);
+  const nextStep=embedded?'请点右上角「…」，在浏览器打开。':'请切换 Wi-Fi 或移动网络后重试。';
+  const temporary=status=>[408,500,502,503,504].includes(status);
+  const formType={'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'};
+  const pause=()=>new Promise(resolve=>setTimeout(resolve,750));
+  // The deadline includes the response body. Never follow a redirect with form data.
+  async function readResponse(path,body,ms,image=false){
+    const controller=typeof AbortController==='function'?new AbortController():null;
+    let timer,timedOut=false;
+    const deadline=new Promise((_,reject)=>{
+      timer=setTimeout(()=>{timedOut=true;controller?.abort();reject(Error('timeout'))},ms);
+    });
+    async function send(){
+      const res=await fetch(api+path,{method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',
+        headers:formType,redirect:'error',cache:'no-store',signal:controller?.signal,body});
+      if(!res.ok||image)return {res};
+      if(!/^application\/json\b/i.test(res.headers.get('Content-Type')||''))throw Error('format');
+      try{return {res,data:await res.json()}}
+      catch(e){if(e.name==='SyntaxError')throw Error('format');throw e}
+    }
+    try{return await Promise.race([send(),deadline])}
+    catch(e){throw Error(timedOut?'timeout':e.message==='format'?'format':'connection')}
+    finally{clearTimeout(timer)}
+  }
+  async function loadJSON(path,body,times,onRetry){
+    for(let i=0;i<2;i++){
+      try{
+        const result=await readResponse(path,body,times[i]);
+        if(i||!temporary(result.res.status))return result;
+      }catch(e){
+        if(i||e.message==='format')throw e;
+      }
+      onRetry();
+      await pause();
+    }
+  }
+ let channel=null;
+  try{if(typeof BroadcastChannel==='function')channel=new BroadcastChannel('wp.research.v1')}catch{}
 const cap=read();
  let leaving=false,dispose=()=>{};
  function leave(reason='',broadcast=false){
@@ -57,7 +89,7 @@ const cap=read();
  },true);
  async function request(path){
   if(leaving||expired(cap)){leave('#expired');throw Error('session')}
-  const r=await post(path,{ticket:cap.ticket},35000);
+  const {res:r}=await readResponse(path,new URLSearchParams({ticket:cap.ticket}).toString(),35000,true);
   if(r.status===401||r.status===403){leave('#expired');throw Error('session')}
   if(!r.ok)throw Error(r.status===429?'limited':'request');
   return r
@@ -73,7 +105,12 @@ const cap=read();
   })
  }
  async function render(){
-  const app=await (await request('library')).json();
+  const {res,data:app}=await loadJSON('library',new URLSearchParams({ticket:cap.ticket}).toString(),[16000,35000],()=>{
+   if(leaving||expired(cap)){leave('#expired');throw Error('session')}
+   start.querySelector('[role="status"]').textContent='已登录，正在重新连接图库…';
+  });
+  if(res.status===401||res.status===403){leave('#expired');return}
+  if(!res.ok)throw Error(res.status===429?'limited':'service');
   if(leaving)return;
   if(app.v!==1||!Array.isArray(app.scripts)||!app.body||!app.media)throw Error('invalid');
   const node=document.createElement('template');node.innerHTML=app.body;
@@ -97,7 +134,9 @@ const cap=read();
  render().catch(err=>{
   if(leaving)return;
   dispose();
-  start.querySelector('[role="status"]').textContent=err.message==='limited'?'浏览过于频繁，请稍后重试。':'未能加载图例库，请检查网络后重试。';
+  const issue={limited:'浏览过于频繁，请稍后重试。',service:'图库服务暂时不可用，请稍后重新加载。',
+   timeout:'已登录，图库加载超时。请点「重新加载」。',connection:'已登录，未连上图库。'+nextStep};
+  start.querySelector('[role="status"]').textContent=issue[err.message]||'已登录，图例加载异常。请点「重新加载」。';
   start.querySelector('#retry').hidden=false;
   document.body.replaceChildren(start)
  });

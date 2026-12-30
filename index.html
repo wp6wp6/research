@@ -2,11 +2,12 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<link rel="preconnect" href="https://figure-atlas.genuinetuna130.chatgpt.site" crossorigin="anonymous">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f6f9f4">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-r2+ezi1pyGPbv6XIwALnqPTVT9LL+jiNtwZnShnoCSU='; style-src 'unsafe-inline'; img-src data:; connect-src https://figure-atlas.genuinetuna130.chatgpt.site/portal/v1/; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ofEI1jxo+wpLgbI9p7DviVVRE1D1Q1bKClRoX+19VI4='; style-src 'unsafe-inline'; img-src data:; connect-src https://figure-atlas.genuinetuna130.chatgpt.site/portal/v1/; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Research · CNS 论文插图库与辅助绘图</title>
 <style>
 *{box-sizing:border-box}
@@ -173,11 +174,13 @@ h2{font-size:19px;letter-spacing:.035em;font-weight:600}
     return;
   }
   if(location.hash==='#expired'||location.hash==='#storage')clear();
+  if(location.hash==='#expired')msg.textContent='登录已失效，请重新输入口令。';
   if(location.hash)history.replaceState(null,'',base);
   try{sessionStorage.removeItem('research.open19')}catch{}
   if(valid(read())){location.replace(gallery);return}
   clear();
-  const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('wp.research.v1'):null;
+  let channel=null;
+  try{if(typeof BroadcastChannel==='function')channel=new BroadcastChannel('wp.research.v1')}catch{}
   channel?.addEventListener('message',ev=>{if(ev.data==='logout')clear()});
   window.addEventListener('pageshow',ev=>{
     pass.value='';
@@ -185,33 +188,72 @@ h2{font-size:19px;letter-spacing:.035em;font-weight:600}
   });
   pass.addEventListener('input',()=>{msg.textContent='';pass.removeAttribute('aria-invalid')});
   busy(false);
+  const embedded=/MicroMessenger|\bQQ\//i.test(navigator.userAgent);
+  const nextStep=embedded?'请点右上角「…」，在浏览器打开。':'请切换 Wi-Fi 或移动网络后重试。';
+  const temporary=status=>[408,500,502,503,504].includes(status);
+  const formType={'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'};
+  const pause=()=>new Promise(resolve=>setTimeout(resolve,750));
+  // The deadline includes the response body. Never follow a redirect with form data.
+  async function readJSON(path,body,ms){
+    const controller=typeof AbortController==='function'?new AbortController():null;
+    let timer,timedOut=false;
+    const deadline=new Promise((_,reject)=>{
+      timer=setTimeout(()=>{timedOut=true;controller?.abort();reject(Error('timeout'))},ms);
+    });
+    async function send(){
+      const res=await fetch(api+path,{method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',
+        headers:formType,redirect:'error',cache:'no-store',signal:controller?.signal,body});
+      if(!res.ok)return {res};
+      if(!/^application\/json\b/i.test(res.headers.get('Content-Type')||''))throw Error('format');
+      try{return {res,data:await res.json()}}
+      catch(e){if(e.name==='SyntaxError')throw Error('format');throw e}
+    }
+    try{return await Promise.race([send(),deadline])}
+    catch(e){throw Error(timedOut?'timeout':e.message==='format'?'format':'connection')}
+    finally{clearTimeout(timer)}
+  }
+  async function loadJSON(path,body,times,onRetry){
+    for(let i=0;i<2;i++){
+      try{
+        const result=await readJSON(path,body,times[i]);
+        if(i||!temporary(result.res.status))return result;
+      }catch(e){
+        if(i||e.message==='format')throw e;
+      }
+      onRetry();
+      await pause();
+    }
+  }
   form.addEventListener('submit',async ev=>{
     ev.preventDefault();
     if(submit.disabled||!pass.value)return;
-    const body=new URLSearchParams({pass:pass.value});
+    const body=new URLSearchParams({pass:pass.value}).toString();
     pass.value='';
     busy(true);msg.textContent='';
-    const controller=new AbortController();
-    const alarm=setTimeout(()=>controller.abort(),20000);
     try{
-      const res=await fetch(api+'login',{method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',
-        redirect:'error',cache:'no-store',signal:controller.signal,body});
+      const {res,data:cap}=await loadJSON('login',body,[10000,18000],()=>{
+        label.textContent='重连中…';
+      });
       if(res.status===429){
         const wait=Number(res.headers.get('Retry-After'));
         msg.textContent=wait>0?'尝试次数过多，请在 '+Math.ceil(wait/60)+' 分钟后重试。':'尝试次数过多，请稍后重试。';
         return;
       }
       if(res.status===401||res.status===400){error('口令不正确，请重新输入。');return}
-      if(!res.ok)throw Error('unavailable');
-      const cap=await res.json();
-      if(!valid(cap))throw Error('expired');
+      if(res.status===403){msg.textContent='当前打开方式未通过验证。请在系统浏览器打开原链接。';return}
+      if(!res.ok){msg.textContent='登录服务暂时不可用（'+res.status+'），请稍后再试。';return}
+      if(!cap||!Number.isFinite(cap.expires)||typeof cap.ticket!=='string'||!cap.ticket)throw Error('format');
+      if(!valid(cap)){msg.textContent='登录凭证已过期。请核对设备的日期和时间后重试。';return}
       try{
         sessionStorage.setItem(slot,JSON.stringify({ticket:cap.ticket,expires:cap.expires}));
         if(!valid(read()))throw Error('storage');
-      }catch{msg.textContent='请允许浏览器使用站点存储，再重新进入。';return}
-      location.replace(gallery);
-    }catch{msg.textContent='暂时无法连接图库，请检查网络后重试。'}
-    finally{clearTimeout(alarm);busy(false)}
+      }catch{msg.textContent='无法保存登录状态。请用系统浏览器打开并允许站点存储。';return}
+      try{location.replace(gallery)}catch{msg.textContent='登录成功。请刷新页面进入图库。'}
+    }catch(e){
+      if(e.message==='format')msg.textContent='登录服务返回异常。请稍后再试。';
+      else if(navigator.onLine===false)msg.textContent='设备已离线，请联网后重试。';
+      else msg.textContent=(e.message==='timeout'?'登录超时。':'未连上登录服务。')+nextStep;
+    }finally{busy(false)}
   });
 })();
 </script>
