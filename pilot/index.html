@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f6f9f4">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xXHTzhD6gve7LbeqtZwnQ6hN7UZuxEuI/oN3lIMeoW0=' blob:; connect-src 'self'; img-src data: blob:; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fsTN4gbHI5Evi8g6TfxC5+0xpk/fbB96ako85GG4xB8=' blob:; connect-src 'self'; img-src data: blob:; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'">
 <title>Research · CNS 论文插图库与辅助绘图</title>
 <style id="gateTheme">
 *{box-sizing:border-box}
@@ -128,7 +128,7 @@ h2{font-size:19px;letter-spacing:.035em;font-weight:600}
       <form id="gate" aria-label="进入图库" method="post">
         <label class="field">
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><rect x="4.5" y="10" width="15" height="11" rx="2.4"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 14v3"/></svg>
-          <input id="pass" type="password" inputmode="text" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="访问密钥" aria-describedby="status" placeholder="输入访问密钥" maxlength="96" required>
+          <input id="pass" type="password" inputmode="numeric" autocomplete="off" spellcheck="false" aria-label="访问密码" aria-describedby="status" placeholder="请输入访问密码" maxlength="96" required>
         </label>
         <button id="figure" type="submit" disabled><span>进入图库</span><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="M3.5 12h16m-6.5-6.5 6.5 6.5-6.5 6.5"/></svg></button>
         <p id="status" role="alert"></p>
@@ -149,13 +149,12 @@ h2{font-size:19px;letter-spacing:.035em;font-weight:600}
 </main>
 <script>'use strict';
 (()=>{
- const config={"gzip":"p/d1/c38e5c843ff44821f5c3282d4ddcecc5ce05cc970faaa11a59ba552737c805.bin","plain":"p/d5/6ed3ad53b3bc593a86885d969cf1e61093b0ce368daea2704a42206dd66a23.bin","direct":{"salt":"ovFaQf+RSNCytj4GkiDayw==","lock":"sH7vslRujRHw498XkdlRliKHrwKJJmU3SHBL4oGvO0z9rZ+tdAyjPNYje/DfL2Hi31zTLBMdvLwLs7gP","iter":600000},"home":"/research/pilot/","trial":true,"invite":{"salt":"XxFrawVTrDhdgVBFvkyCig==","lock":"aFik4ciEei8COweubs2DTzSJpJfU9sdFu5jbqesHWCSLfVp4/W1JbjTYOKRAyvG0NqwoqKMiDv++xKYQ","iter":600000}};
+ const config={"v":1,"salt":"VLHtLKBobmfDeYfthTskzGG+094FSgb5PHlR4aVm34E=","iter":1200000,"lock":"Q189VbkOyebrK2xWSEiNJC4irj8PjrSBSho8+7n6o2gL/nKm2Du2OGa3L9HJgSdXOKGLhvP3NJ1wa1Ja","plain":"p/ab/34360f416da1ebc8e9953133d462e69e27d5c04a11b9eb96c52c77df82c7f4.bin","gzip":"p/d9/260fc76733bcb9fba00ecb06a0b485d02b1d62c2dcbb1caf16bc7b306595c4.bin"};
  const get=id=>document.getElementById(id),form=get('gate'),button=get('figure'),label=button.querySelector('span');
  const field=get('pass'),status=get('status');
- let token=config.trial?((/^#k=([A-Za-z0-9_-]{43})(?:$|[?&#])/.exec(location.hash)||[])[1]||''):'';
+ const home='/research/',gallery='/research/figure/';
  if(self!==top){document.body.textContent='请在新标签页中打开 Research。';return}
- if(location.pathname!==config.home||location.hash||location.search)history.replaceState(null,'',config.home);
- if(token){field.inputMode='numeric';field.placeholder='输入访问口令';field.setAttribute('aria-label','访问口令')}
+ if(location.pathname!==home||location.hash||location.search)history.replaceState(null,'',home);
  if(!window.isSecureContext||!window.crypto?.subtle){status.textContent='此浏览器不支持本地解密。请更新浏览器并使用完整的 HTTPS 链接。';return}
  const enc=new TextEncoder(), dec=new TextDecoder(),subtle=crypto.subtle;
  const unpack=s=>Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),ch=>ch.charCodeAt(0));
@@ -167,20 +166,14 @@ h2{font-size:19px;letter-spacing:.035em;font-weight:600}
 
  async function open(k,id,cipher){
   const bytes=new Uint8Array(cipher);
-  return subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12),additionalData:enc.encode('research-pilot-1/'+id),tagLength:128},k,bytes.subarray(12))
+  return subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12),additionalData:enc.encode('research-gallery-v1/'+id),tagLength:128},k,bytes.subarray(12))
  }
  async function unlock(pass){
-  const invite=!!token;
-  const settings=invite?config.invite:config.direct;
-  const text=invite?pass.trim():pass.normalize('NFKC').toUpperCase().replace(/[\s‐‑–—-]/g,'');
-  const bytes=enc.encode(text);
-  const buf=new Uint8Array((invite?32:0)+bytes.length);
-  if(invite)buf.set(unpack(token));
-  buf.set(bytes,invite?32:0);
-  const input=await subtle.importKey('raw',buf,'PBKDF2',false,['deriveKey']);
-  buf.fill(0);bytes.fill(0);
-  const root=await subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:unpack(settings.salt),iterations:settings.iter},input,{name:'AES-GCM',length:256},false,['decrypt']);
-  const raw=new Uint8Array(await open(root,'access',unpack(settings.lock)));
+  const value=enc.encode(pass);
+  const input=await subtle.importKey('raw',value,'PBKDF2',false,['deriveKey']);
+  value.fill(0);
+  const root=await subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:unpack(config.salt),iterations:config.iter},input,{name:'AES-GCM',length:256},false,['decrypt']);
+  const raw=new Uint8Array(await open(root,'access',unpack(config.lock)));
   const k=await subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);raw.fill(0);return k
  }
  async function read(id,rel,signal){
@@ -190,7 +183,7 @@ h2{font-size:19px;letter-spacing:.035em;font-weight:600}
    if(signal?.aborted){clearTimeout(timer);throw Error('aborted')}
    signal?.addEventListener('abort',stop,{once:true});
    try{
-    const r=await fetch('/research/pilot/'+rel,{method:'GET',credentials:'omit',mode:'same-origin',redirect:'error',referrerPolicy:'no-referrer',cache:i?'reload':'default',signal:c.signal});
+    const r=await fetch('/research/gallery/'+rel,{method:'GET',credentials:'omit',mode:'same-origin',redirect:'error',referrerPolicy:'no-referrer',cache:i?'reload':'default',signal:c.signal});
     if(!r.ok)throw Error('network');
     const b=await r.arrayBuffer();
     if(closed)throw Error('closed');
@@ -221,8 +214,8 @@ h2{font-size:19px;letter-spacing:.035em;font-weight:600}
   })
  }
  function close(){
-  closed=true;key=null;token='';dispose();delete window.pilotMaterial;document.body.replaceChildren();
-  location.replace(config.home);
+  closed=true;key=null;dispose();delete window.pilotMaterial;document.body.replaceChildren();
+  location.replace(home);
  }
  async function render(app){
   if(app.v!==1||!app.media||!Array.isArray(app.scripts)||!app.index||!app.materials)throw Error('package');
@@ -249,32 +242,31 @@ h2{font-size:19px;letter-spacing:.035em;font-weight:600}
   });
   for(const source of app.scripts){if(closed)return;await run(source)}
   if(!window.FIGURES?.length||!document.querySelector('#grid .tile'))throw Error('render');
-  if(!config.trial)history.replaceState(null,'',config.home+'figure/');
+  history.replaceState(null,"",gallery);
   window.scrollTo(0,0);
  }
  form.addEventListener('submit',async event=>{
   event.preventDefault();
   if(button.disabled||live||!field.value)return;
   busy(true);show('正在验证…',true);
-  const pending=unlock(field.value);field.value='';
+  const pending=unlock(field.value.normalize('NFKC').trim());field.value='';
   try{key=await pending}
   catch{
-   show(token?'口令不正确，请重新输入。':'密钥不正确，请核对后重试。');
-   field.setAttribute('aria-invalid','true');busy(false);field.focus();return
+   show('密码不正确，请重新输入。');field.setAttribute('aria-invalid','true');busy(false);field.focus();return
   }
   show('正在打开图库…',true);
-  try{const app=await load();await render(app);token=''}
+  try{const app=await load();await render(app)}
   catch{
    if(live){
     const note=document.createElement('p');note.textContent='页面载入中断，请刷新后重试。';document.body.replaceChildren(note);
-   }else{key=null;show('图库文件未能载入，请稍后重试。');busy(false)}
+   }else{key=null;show('图库暂时未能载入，请稍后重试。');busy(false)}
   }
  });
  window.addEventListener('pagehide',()=>{
   field.value='';
   if(live){closed=true;key=null;dispose();document.body.replaceChildren()}
  });
- window.addEventListener('pageshow',e=>{if(e.persisted&&closed)location.replace(config.home)});
+ window.addEventListener('pageshow',e=>{if(e.persisted&&closed)location.replace(home)});
 })();
 </script>
 </body>

@@ -2,14 +2,13 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<link rel="preconnect" href="https://figure-atlas.genuinetuna130.chatgpt.site" crossorigin="anonymous">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f6f9f4">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ofEI1jxo+wpLgbI9p7DviVVRE1D1Q1bKClRoX+19VI4='; style-src 'unsafe-inline'; img-src data:; connect-src https://figure-atlas.genuinetuna130.chatgpt.site/portal/v1/; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fsTN4gbHI5Evi8g6TfxC5+0xpk/fbB96ako85GG4xB8=' blob:; connect-src 'self'; img-src data: blob:; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'">
 <title>Research · CNS 论文插图库与辅助绘图</title>
-<style>
+<style id="gateTheme">
 *{box-sizing:border-box}
 :root{
   --ink:#103b32;--accent:#09684e;--line:#d1e0d7;
@@ -111,7 +110,7 @@ h2{font-size:19px;letter-spacing:.035em;font-weight:600}
 }
 @media(prefers-reduced-motion:reduce){#figure{transition:none}}
 @media(forced-colors:active){#gate:focus-within,#figure{outline:2px solid ButtonText}}
-</style>
+#status[data-loading]{color:#14664d}.field input{font-size:16px;min-width:0}</style>
 </head>
 <body>
 <header class="mast">
@@ -129,7 +128,7 @@ h2{font-size:19px;letter-spacing:.035em;font-weight:600}
       <form id="gate" aria-label="进入图库" method="post">
         <label class="field">
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><rect x="4.5" y="10" width="15" height="11" rx="2.4"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 14v3"/></svg>
-          <input id="pass" type="password" inputmode="numeric" autocomplete="off" spellcheck="false" aria-label="访问口令" aria-describedby="status" placeholder="请输入访问口令" maxlength="96" required>
+          <input id="pass" type="password" inputmode="numeric" autocomplete="off" spellcheck="false" aria-label="访问密码" aria-describedby="status" placeholder="请输入访问密码" maxlength="96" required>
         </label>
         <button id="figure" type="submit" disabled><span>进入图库</span><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="M3.5 12h16m-6.5-6.5 6.5 6.5-6.5 6.5"/></svg></button>
         <p id="status" role="alert"></p>
@@ -148,113 +147,126 @@ h2{font-size:19px;letter-spacing:.035em;font-weight:600}
     </ul>
   </section>
 </main>
-<script>
-'use strict';
-(() => {
-  const base='/research/', gallery=base+'figure/';
-  const api='https://figure-atlas.genuinetuna130.chatgpt.site/portal/v1/';
-  const slot='wp.research.session.v1';
-  const form=document.querySelector('#gate'), pass=document.querySelector('#pass');
-  const submit=document.querySelector('#figure'), label=submit.querySelector('span'), msg=document.querySelector('#status');
-  const valid=v=>v && typeof v.ticket==='string' && v.ticket.length>0 && Number.isFinite(v.expires) && v.expires>Date.now()/1000;
-  const clear=()=>{try{sessionStorage.removeItem(slot)}catch{}};
-  const read=()=>{try{return JSON.parse(sessionStorage.getItem(slot))}catch{return null}};
-  function error(text){msg.textContent=text;pass.setAttribute('aria-invalid','true');pass.focus()}
-  function busy(state){
-    submit.disabled=state;
-    label.textContent=state?'验证中…':'进入图库';
-    pass.readOnly=state;
+<script>'use strict';
+(()=>{
+ const config={"v":1,"salt":"VLHtLKBobmfDeYfthTskzGG+094FSgb5PHlR4aVm34E=","iter":1200000,"lock":"Q189VbkOyebrK2xWSEiNJC4irj8PjrSBSho8+7n6o2gL/nKm2Du2OGa3L9HJgSdXOKGLhvP3NJ1wa1Ja","plain":"p/ab/34360f416da1ebc8e9953133d462e69e27d5c04a11b9eb96c52c77df82c7f4.bin","gzip":"p/d9/260fc76733bcb9fba00ecb06a0b485d02b1d62c2dcbb1caf16bc7b306595c4.bin"};
+ const get=id=>document.getElementById(id),form=get('gate'),button=get('figure'),label=button.querySelector('span');
+ const field=get('pass'),status=get('status');
+ const home='/research/',gallery='/research/figure/';
+ if(self!==top){document.body.textContent='请在新标签页中打开 Research。';return}
+ if(location.pathname!==home||location.hash||location.search)history.replaceState(null,'',home);
+ if(!window.isSecureContext||!window.crypto?.subtle){status.textContent='此浏览器不支持本地解密。请更新浏览器并使用完整的 HTTPS 链接。';return}
+ const enc=new TextEncoder(), dec=new TextDecoder(),subtle=crypto.subtle;
+ const unpack=s=>Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),ch=>ch.charCodeAt(0));
+ let key=null,dispose=()=>{},live=false,closed=false;
+ button.disabled=false;
+ function show(msg,loading=false){status.textContent=msg;status.toggleAttribute('data-loading',loading)}
+ function busy(v){button.disabled=v;field.readOnly=v;label.textContent=v?'正在打开…':'进入图库'}
+ field.addEventListener('input',()=>{show('');field.removeAttribute('aria-invalid')});
+
+ async function open(k,id,cipher){
+  const bytes=new Uint8Array(cipher);
+  return subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12),additionalData:enc.encode('research-gallery-v1/'+id),tagLength:128},k,bytes.subarray(12))
+ }
+ async function unlock(pass){
+  const value=enc.encode(pass);
+  const input=await subtle.importKey('raw',value,'PBKDF2',false,['deriveKey']);
+  value.fill(0);
+  const root=await subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:unpack(config.salt),iterations:config.iter},input,{name:'AES-GCM',length:256},false,['decrypt']);
+  const raw=new Uint8Array(await open(root,'access',unpack(config.lock)));
+  const k=await subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);raw.fill(0);return k
+ }
+ async function read(id,rel,signal){
+  if(!/^p\/[0-9a-f]{2}\/[0-9a-f]{62}\.bin$/.test(rel)||!key||closed)throw Error('asset');
+  for(let i=0;i<2;i++){
+   const c=new AbortController(),stop=()=>c.abort(),timer=setTimeout(stop,i?31000:16500);
+   if(signal?.aborted){clearTimeout(timer);throw Error('aborted')}
+   signal?.addEventListener('abort',stop,{once:true});
+   try{
+    const r=await fetch('/research/gallery/'+rel,{method:'GET',credentials:'omit',mode:'same-origin',redirect:'error',referrerPolicy:'no-referrer',cache:i?'reload':'default',signal:c.signal});
+    if(!r.ok)throw Error('network');
+    const b=await r.arrayBuffer();
+    if(closed)throw Error('closed');
+    return await open(key,id,b)
+   }catch(e){
+    if(i||closed||signal?.aborted||e.name==='OperationError')throw e;
+    await new Promise(r=>setTimeout(r,650))
+   }finally{clearTimeout(timer);signal?.removeEventListener('abort',stop)}
   }
-  if(window.top!==window.self){document.body.textContent='请在新标签页中打开 Research。';return}
-  if(location.protocol==='file:'){
-    pass.disabled=true;
-    pass.placeholder='在网站输入口令';
-    form.onsubmit=event=>{event.preventDefault();location.assign('https://wp6wp6.github.io/research/')};
-    busy(false);
-    return;
+ }
+ async function load(){
+  if(window.DecompressionStream){
+   const data=await read('library.gz',config.gzip);
+   try{
+    const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return JSON.parse(await new Response(stream).text())
+   }catch{}
   }
-  if(location.hash==='#expired'||location.hash==='#storage')clear();
-  if(location.hash==='#expired')msg.textContent='登录已失效，请重新输入口令。';
-  if(location.hash)history.replaceState(null,'',base);
-  try{sessionStorage.removeItem('research.open19')}catch{}
-  if(valid(read())){location.replace(gallery);return}
-  clear();
-  let channel=null;
-  try{if(typeof BroadcastChannel==='function')channel=new BroadcastChannel('wp.research.v1')}catch{}
-  channel?.addEventListener('message',ev=>{if(ev.data==='logout')clear()});
-  window.addEventListener('pageshow',ev=>{
-    pass.value='';
-    if(ev.persisted && valid(read()))location.replace(gallery);
+  return JSON.parse(dec.decode(await read('library',config.plain)))
+ }
+ function run(source){
+  return new Promise((resolve,reject)=>{
+   const el=document.createElement('script'),url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
+   el.src=url;
+   const done=()=>{el.remove();URL.revokeObjectURL(url)};
+   el.onload=()=>{done();resolve()};el.onerror=()=>{done();reject(Error('script'))};
+   document.head.append(el)
+  })
+ }
+ function close(){
+  closed=true;key=null;dispose();delete window.pilotMaterial;document.body.replaceChildren();
+  location.replace(home);
+ }
+ async function render(app){
+  if(app.v!==1||!app.media||!Array.isArray(app.scripts)||!app.index||!app.materials)throw Error('package');
+  const tpl=document.createElement('template');tpl.innerHTML=app.body;
+  if(tpl.content.querySelector('script,iframe,object,embed,base,meta,link'))throw Error('structure');
+  const css=document.createElement('style');css.textContent=app.css;
+  const icon=document.createElement('link');icon.rel='icon';icon.type='image/svg+xml';icon.href=app.icon;
+  document.head.append(css,icon);
+  await run(app.media);
+  window.pilotMaterial=async(id,signal)=>{
+   const data=await read('material/'+id,app.materials[id],signal);
+   return {ok:true,json:async()=>JSON.parse(dec.decode(data))}
+  };
+  live=true;get('gateTheme').remove();document.title='论文插图库 · Research';
+  document.body.replaceChildren(tpl.content);
+  document.addEventListener('submit',e=>{
+   if(e.target.matches('form[action="#lock"]')){e.preventDefault();close()}
+  },true);
+  const types={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',svg:'image/svg+xml',webp:'image/webp'};
+  dispose=window.researchMedia(async path=>{
+   const data=await read(path,app.index[path]);
+   const type=types[path.split('.').pop().toLowerCase()];if(!type)throw Error('image');
+   return new Blob([data],{type})
   });
-  pass.addEventListener('input',()=>{msg.textContent='';pass.removeAttribute('aria-invalid')});
-  busy(false);
-  const embedded=/MicroMessenger|\bQQ\//i.test(navigator.userAgent);
-  const nextStep=embedded?'请点右上角「…」，在浏览器打开。':'请切换 Wi-Fi 或移动网络后重试。';
-  const temporary=status=>[408,500,502,503,504].includes(status);
-  const formType={'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'};
-  const pause=()=>new Promise(resolve=>setTimeout(resolve,750));
-  // The deadline includes the response body. Never follow a redirect with form data.
-  async function readJSON(path,body,ms){
-    const controller=typeof AbortController==='function'?new AbortController():null;
-    let timer,timedOut=false;
-    const deadline=new Promise((_,reject)=>{
-      timer=setTimeout(()=>{timedOut=true;controller?.abort();reject(Error('timeout'))},ms);
-    });
-    async function send(){
-      const res=await fetch(api+path,{method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',
-        headers:formType,redirect:'error',cache:'no-store',signal:controller?.signal,body});
-      if(!res.ok)return {res};
-      if(!/^application\/json\b/i.test(res.headers.get('Content-Type')||''))throw Error('format');
-      try{return {res,data:await res.json()}}
-      catch(e){if(e.name==='SyntaxError')throw Error('format');throw e}
-    }
-    try{return await Promise.race([send(),deadline])}
-    catch(e){throw Error(timedOut?'timeout':e.message==='format'?'format':'connection')}
-    finally{clearTimeout(timer)}
+  for(const source of app.scripts){if(closed)return;await run(source)}
+  if(!window.FIGURES?.length||!document.querySelector('#grid .tile'))throw Error('render');
+  history.replaceState(null,"",gallery);
+  window.scrollTo(0,0);
+ }
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(button.disabled||live||!field.value)return;
+  busy(true);show('正在验证…',true);
+  const pending=unlock(field.value.normalize('NFKC').trim());field.value='';
+  try{key=await pending}
+  catch{
+   show('密码不正确，请重新输入。');field.setAttribute('aria-invalid','true');busy(false);field.focus();return
   }
-  async function loadJSON(path,body,times,onRetry){
-    for(let i=0;i<2;i++){
-      try{
-        const result=await readJSON(path,body,times[i]);
-        if(i||!temporary(result.res.status))return result;
-      }catch(e){
-        if(i||e.message==='format')throw e;
-      }
-      onRetry();
-      await pause();
-    }
+  show('正在打开图库…',true);
+  try{const app=await load();await render(app)}
+  catch{
+   if(live){
+    const note=document.createElement('p');note.textContent='页面载入中断，请刷新后重试。';document.body.replaceChildren(note);
+   }else{key=null;show('图库暂时未能载入，请稍后重试。');busy(false)}
   }
-  form.addEventListener('submit',async ev=>{
-    ev.preventDefault();
-    if(submit.disabled||!pass.value)return;
-    const body=new URLSearchParams({pass:pass.value}).toString();
-    pass.value='';
-    busy(true);msg.textContent='';
-    try{
-      const {res,data:cap}=await loadJSON('login',body,[10000,18000],()=>{
-        label.textContent='重连中…';
-      });
-      if(res.status===429){
-        const wait=Number(res.headers.get('Retry-After'));
-        msg.textContent=wait>0?'尝试次数过多，请在 '+Math.ceil(wait/60)+' 分钟后重试。':'尝试次数过多，请稍后重试。';
-        return;
-      }
-      if(res.status===401||res.status===400){error('口令不正确，请重新输入。');return}
-      if(res.status===403){msg.textContent='当前打开方式未通过验证。请在系统浏览器打开原链接。';return}
-      if(!res.ok){msg.textContent='登录服务暂时不可用（'+res.status+'），请稍后再试。';return}
-      if(!cap||!Number.isFinite(cap.expires)||typeof cap.ticket!=='string'||!cap.ticket)throw Error('format');
-      if(!valid(cap)){msg.textContent='登录凭证已过期。请核对设备的日期和时间后重试。';return}
-      try{
-        sessionStorage.setItem(slot,JSON.stringify({ticket:cap.ticket,expires:cap.expires}));
-        if(!valid(read()))throw Error('storage');
-      }catch{msg.textContent='无法保存登录状态。请用系统浏览器打开并允许站点存储。';return}
-      try{location.replace(gallery)}catch{msg.textContent='登录成功。请刷新页面进入图库。'}
-    }catch(e){
-      if(e.message==='format')msg.textContent='登录服务返回异常。请稍后再试。';
-      else if(navigator.onLine===false)msg.textContent='设备已离线，请联网后重试。';
-      else msg.textContent=(e.message==='timeout'?'登录超时。':'未连上登录服务。')+nextStep;
-    }finally{busy(false)}
-  });
+ });
+ window.addEventListener('pagehide',()=>{
+  field.value='';
+  if(live){closed=true;key=null;dispose();document.body.replaceChildren()}
+ });
+ window.addEventListener('pageshow',e=>{if(e.persisted&&closed)location.replace(home)});
 })();
 </script>
 </body>
